@@ -1,0 +1,8 @@
+INFO:     127.0.0.1:64206 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64207 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64220 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64236 - "OPTIONS /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64236 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52414 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49676 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64326 - "POST /api/auth/login HTTP/1.1" 200 OK

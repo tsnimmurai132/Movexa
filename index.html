@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="Movexa. Move fast. Ship smart. A high-speed logistics interface with account access, shipment creation, and demo tracking.">
+  <title>Movexa — Logistics at full speed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" async></script>
+  <style>
+    /* All essential styling is local; Tailwind's CDN utilities are an enhancement. */
+    :root {
+      color-scheme: dark;
+      --bg: #080d14;
+      --panel: #101923;
+      --cyan: #00f3ff;
+      --orange: #ff7300;
+      --text: #f0f5fa;
+      --muted: #9aaabb;
+      --line: #273443;
+      --cut: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px));
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-width: 320px; background: var(--bg); }
+    body { margin: 0; min-height: 100vh; color: var(--text); font-family: 'Inter', sans-serif; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button { border: 0; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+    button:disabled { cursor: wait; }
+    ::selection { color: var(--bg); background: var(--cyan); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .page-shell { width: min(1280px, calc(100% - 96px)); margin-inline: auto; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .cyan { color: var(--cyan); }
+    .orange { color: var(--orange); }
+
+    /* Lightweight scenery: only transforms and opacity animate. */
+    .scenery { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 18% 44%, #00363e30, transparent 53%), radial-gradient(ellipse at 95% 70%, #78350012, transparent 42%), var(--bg); }
+    .scenery::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#8acbe108 1px, transparent 1px), linear-gradient(90deg, #8acbe108 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(#0006, #000, #0003); }
+    .scenery::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #080d1400 50%, #080d14); }
+    .speed-line { position: absolute; top: var(--y); left: -32%; width: var(--w, 28%); height: 1px; opacity: 0; background: linear-gradient(90deg, transparent, var(--cyan)); box-shadow: 0 0 8px #00f3ff70; animation: speed var(--duration, 3s) var(--delay, 0s) linear infinite; }
+    .speed-line.hot { background: linear-gradient(90deg, transparent, var(--orange)); box-shadow: 0 0 8px #ff730050; }
+    @keyframes speed { 0% { transform: translateX(0); opacity: 0; } 12%, 70% { opacity: .38; } 100% { transform: translateX(540%); opacity: 0; } }
+
+    /* CSS-built double chevron logo. */
+    .site-header { min-height: 107px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #25313d; }
+    .brand { display: inline-flex; align-items: center; gap: 13px; }
+    .brand-symbol { display: flex; width: 44px; height: 31px; gap: 0; filter: drop-shadow(0 0 8px #00f3ff80); }
+    .brand-symbol i { display: block; flex: 0 0 25px; height: 31px; background: var(--cyan); clip-path: polygon(0 0, 42% 0, 100% 50%, 42% 100%, 0 100%, 57% 50%); }
+    .brand-symbol i + i { margin-left: -7px; }
+    .brand-name { font-size: 33px; font-weight: 800; letter-spacing: -1.6px; font-style: italic; line-height: 1; }
+    .brand-name span { color: var(--cyan); }
+    .header-divider { height: 29px; width: 1px; background: var(--line); margin-inline: 25px; }
+    .brand-group { display: flex; align-items: center; }
+    .brand-caption { color: var(--muted); font-size: 12px; line-height: 1.6; letter-spacing: .14em; text-transform: uppercase; }
+    .header-actions { display: flex; align-items: center; gap: 25px; }
+    .motion-button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--muted); background: transparent; font-size: 13px; }
+    .motion-button:disabled { cursor: default; }
+    .motion-icon { display: flex; align-items: center; gap: 3px; height: 13px; }
+    .motion-icon i { width: 2px; height: 11px; background: currentColor; }
+    .motion-icon i:nth-child(2) { height: 6px; }
+    .outline-button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid #3b4c5c; background: #10192390; color: #dce8f3; padding: 10px 17px; font-size: 14px; font-weight: 500; transition: border-color .2s, color .2s; }
+    .outline-button:hover { border-color: var(--cyan); color: var(--cyan); }
+    .icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    .main-layout { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); align-items: center; gap: 72px; padding-block: 51px 54px; }
+    .hero { min-width: 0; }
+    .eyebrow { display: flex; align-items: center; gap: 11px; color: #bdcbd5; font-size: 12px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 25px; height: 3px; background: var(--orange); box-shadow: 0 0 14px #ff73004d; }
+    .hero-title { margin: 20px 0 23px; font-family: 'Oswald', 'Arial Narrow', Impact, sans-serif; font-size: clamp(4.5rem, 7.6vw, 6.7rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.06; text-transform: uppercase; }
+    .hero-title > span { display: block; white-space: nowrap; }
+    .hero-title .cyan { text-shadow: 0 0 42px #00f3ff25; }
+    .hero-description { max-width: 390px; margin: 0; color: #a7b6c4; font-size: 16px; line-height: 1.8; }
+    .hero-description strong { color: #e4ecf3; font-weight: 500; }
+    .route-visual { position: relative; margin-top: 21px; }
+    .route-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: .12em; color: #8d9dab; }
+    .route-topline span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+    .route-topline span:first-child::before { content: ''; width: 5px; height: 5px; background: var(--cyan); }
+    .route-art { display: block; width: 100%; height: auto; overflow: visible; }
+    .route-stream { animation: route-flow 1.2s linear infinite; }
+    .route-signal { transform-box: fill-box; transform-origin: center; animation: signal 3s ease-out infinite; }
+    .parcel-motion { animation: parcel-hover 5s ease-in-out infinite; }
+    @keyframes route-flow { to { stroke-dashoffset: -40; } }
+    @keyframes signal { 0%, 100% { opacity: .2; transform: scale(1); } 50% { opacity: .65; transform: scale(1.25); } }
+    @keyframes parcel-hover { 50% { transform: translateY(-5px); } }
+    .feature-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding-top: 21px; margin-top: 4px; border-top: 1px solid var(--line); }
+    .feature { display: flex; align-items: flex-start; gap: 9px; }
+    .feature > .icon { color: var(--cyan); margin-top: 1px; width: 19px; height: 19px; }
+    .feature strong { display: block; color: #d4e0ea; font-size: 13px; font-weight: 600; }
+    .feature small { display: block; margin-top: 5px; color: #91a0b0; font-size: 12px; line-height: 1.5; }
+
+    /* An opaque, clipped industrial panel with two neon corner brackets. */
+    .panel-frame { position: relative; min-width: 0; padding: 1px; background: linear-gradient(135deg, #00f3ff80, #2c3a48 20%, #2c3a48 78%, #ff730080); clip-path: var(--cut); }
+    .panel-frame::before { content: ''; z-index: 1; position: absolute; left: 0; top: 0; width: 54px; height: 3px; background: var(--cyan); box-shadow: 0 0 15px var(--cyan); }
+    .panel-frame::after { content: ''; position: absolute; right: 0; bottom: 0; width: 54px; height: 3px; background: var(--orange); }
+    .control-panel { padding: 27px 30px 24px; background: linear-gradient(135deg, #131e29, #0e1620 80%); clip-path: var(--cut); }
+    .panel-topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; color: #91a7b6; font-size: 11px; letter-spacing: .15em; }
+    .panel-topline > span { display: flex; align-items: center; gap: 8px; }
+    .panel-topline .icon { width: 15px; height: 15px; color: var(--cyan); }
+    .panel-topline .panel-code { font-size: 11px; color: #778c9c; letter-spacing: .08em; }
+    .tabs { display: grid; grid-template-columns: .85fr 1fr 1.6fr; gap: 4px; padding: 4px; border: 1px solid #293744; background: #090f17; }
+    .tab { position: relative; min-height: 43px; padding: 9px 5px; color: #99acbd; font-size: 13px; font-weight: 600; background: transparent; transition: color .18s, background .18s; }
+    .tab:hover { color: var(--text); background: #162631; }
+    .tab[aria-selected="true"] { color: var(--cyan); background: #00f3ff12; box-shadow: inset 0 -2px var(--cyan); }
+    .tab-panel { padding-top: 27px; animation: panel-in .25s ease-out; }
+    @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .panel-heading > .icon { width: 28px; height: 28px; color: #355161; }
+    .panel-title { margin: 0; font-family: 'Oswald', 'Arial Narrow', Impact, sans-serif; font-size: 32px; font-weight: 500; letter-spacing: -.02em; text-transform: uppercase; line-height: 1.2; }
+    .panel-description { margin: 9px 0 26px; font-size: 14px; color: #99aaba; line-height: 1.6; }
+    .form-stack { display: grid; gap: 19px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .full-width { grid-column: 1 / -1; }
+    .field-group { min-width: 0; }
+    .field-label { display: block; margin-bottom: 9px; font-size: 14px; font-weight: 500; color: #d1dce5; }
+    .field-label .optional { color: #95a6b6; font-weight: 400; font-size: 12px; }
+    .field-wrap { position: relative; }
+    .field-wrap > .icon { position: absolute; top: 16px; left: 14px; color: #6e8596; pointer-events: none; }
+    .field { width: 100%; min-width: 0; min-height: 50px; border: 1px solid #30404e; border-radius: 0; background: #090f17; padding: 13px 14px; color: #f0f6fc; font-size: 14px; line-height: 1.5; transition: border-color .18s, box-shadow .18s; outline: none; }
+    .field-wrap > .field { padding-left: 43px; }
+    .field::placeholder { color: #7e91a4; opacity: 1; }
+    .field:hover { border-color: #537083; }
+    .field:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px #00f3ff0d; }
+    .field[aria-invalid="true"] { border-color: #ff9a68; }
+    .field-wrap > .field.password { padding-right: 60px; }
+    .password-toggle { position: absolute; top: 5px; right: 5px; bottom: 5px; padding: 0 9px; color: #a5b8c6; background: transparent; font-size: 12px; }
+    .password-toggle:hover { color: var(--cyan); }
+    select.field { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aafc0' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-position: right 12px center; background-repeat: no-repeat; }
+    select option { background: #101923; }
+    input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--cyan); cursor: pointer; }
+    input[type="checkbox"]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .form-options { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; color: #9dafbd; cursor: pointer; }
+    .text-button { padding: 0; color: var(--cyan); background: transparent; font-size: inherit; font-weight: 500; text-underline-offset: 4px; }
+    .text-button:hover { text-decoration: underline; }
+    .primary { position: relative; display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; min-height: 52px; border: 1px solid #ff932c; background: var(--orange); color: #10100c; font-size: 14px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; box-shadow: 0 0 0 0 #ff730000; animation: button-pulse 3.2s ease-in-out infinite; transition: background .2s, transform .2s; }
+    .primary::after { content: ''; position: absolute; bottom: 4px; right: 4px; width: 7px; height: 7px; border-right: 1px solid #14100c80; border-bottom: 1px solid #14100c80; }
+    .primary:hover { background: #ff922b; transform: translateY(-1px); }
+    .primary:active { transform: translateY(0); }
+    .primary:focus-visible { outline-color: #fff; }
+    @keyframes button-pulse { 50% { box-shadow: 0 0 23px #ff73002e; } }
+    .account-switch { margin: 23px 0 0; text-align: center; color: #9aabba; font-size: 13px; line-height: 1.6; }
+    .secure-note { margin-top: 27px; padding-top: 19px; border-top: 1px solid #283542; display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 12px; color: #94a8b8; }
+    .secure-note > .icon { width: 13px; height: 13px; }
+    .form-feedback { margin: 0; border-left: 2px solid var(--cyan); background: #00f3ff09; padding: 12px 13px; color: #bdedf0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+    .form-feedback:empty { display: none; }
+    .form-feedback[data-kind="error"] { color: #ffd1b6; border-color: var(--orange); background: #ff730008; }
+    .demo-note { margin: 19px 0 0; color: #8b9faf; font-size: 12px; text-align: center; line-height: 1.6; }
+    .site-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; min-height: 82px; border-top: 1px solid var(--line); color: #94a5b5; font-size: 12px; }
+    .footer-motto { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; font-size: 11px; letter-spacing: .15em; }
+    .footer-motto::before { content: ''; width: 22px; height: 2px; background: var(--orange); }
+    .footer-mark { display: flex; gap: 3px; margin-left: 8px; }
+    .footer-mark i { width: 5px; height: 12px; background: #2f434f; transform: skewX(-25deg); }
+    .footer-mark i:last-child { background: var(--cyan); }
+
+    dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; border: 1px solid #3d6575; padding: 29px; color: var(--text); background: #101923; box-shadow: 0 20px 100px #0009; }
+    dialog::backdrop { background: #03070dcc; backdrop-filter: blur(5px); }
+    .dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 9px; }
+    .close-button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); background: transparent; color: #b6c6d3; }
+    .tracking-hint { color: #a3b4c2; font-size: 13px; line-height: 1.8; }
+    .tracking-result { margin-top: 20px; padding: 17px; border: 1px solid #31515e; background: #00f3ff05; }
+    .result-header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .tracking-steps { display: flex; list-style: none; padding: 0; margin: 22px 0 0; }
+    .tracking-step { flex: 1; position: relative; text-align: center; font-size: 12px; color: #8da3b4; }
+    .tracking-step::before { content: ''; position: absolute; top: 7px; left: -50%; right: 50%; height: 1px; background: #31424f; }
+    .tracking-step:first-child::before { display: none; }
+    .step-node { position: relative; display: block; width: 15px; height: 15px; margin: 0 auto 10px; border: 1px solid #557080; background: #101923; }
+    .tracking-step.done .step-node { background: #1d7b80; border-color: var(--cyan); }
+    .tracking-step[aria-current="step"] { color: var(--cyan); }
+    .tracking-step[aria-current="step"] .step-node { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px #00f3ff50; }
+    .tracking-step.done::before, .tracking-step[aria-current="step"]::before { background: var(--cyan); }
+    body.motion-paused *, body.motion-paused *::before, body.motion-paused *::after { animation-play-state: paused !important; }
+    @media (min-width: 1500px) { .main-layout { padding-block: 74px; gap: 100px; } .hero-title { font-size: 7rem; } }
+    @media (max-width: 1100px) {
+      .page-shell { width: calc(100% - 64px); }
+      .main-layout { gap: 35px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .hero-title { font-size: clamp(3.9rem, 7.5vw, 5.2rem); }
+      .control-panel { padding-inline: 23px; }
+      .brand-caption, .header-divider { display: none; }
+      .feature { display: block; }
+      .feature > .icon { margin-bottom: 8px; }
+    }
+    @media (max-width: 820px) {
+      .page-shell { width: min(580px, calc(100% - 40px)); }
+      .site-header { min-height: 88px; }
+      .header-actions { gap: 15px; }
+      .motion-button > span:last-child { display: none; }
+      .motion-button { width: 28px; justify-content: center; }
+      .main-layout { grid-template-columns: 1fr; gap: 36px; padding-block: 35px; }
+      .hero-title { font-size: clamp(4.1rem, 11vw, 6.1rem); }
+      .hero-description { max-width: 440px; }
+      .route-visual { margin-top: 26px; }
+      .feature { display: flex; }
+      .feature > .icon { margin-bottom: 0; }
+      .control-panel { padding: 26px 28px; }
+      .site-footer { padding-block: 22px; }
+    }
+    @media (max-width: 480px) {
+      .brand-symbol { width: 34px; height: 26px; }
+      .brand-symbol i { flex-basis: 21px; height: 26px; }
+      .brand-symbol i + i { margin-left: -8px; }
+      .brand { gap: 9px; }
+      .brand-name { font-size: 28px; }
+      .header-actions { gap: 7px; }
+      .outline-button { font-size: 12px; padding-inline: 10px; }
+      .outline-button .icon { display: none; }
+      .hero-title { font-size: clamp(3.5rem, 13.4vw, 4.7rem); }
+      .eyebrow { font-size: 10px; letter-spacing: .12em; }
+      .hero-description { font-size: 14px; }
+      .route-topline { font-size: 10px; letter-spacing: .07em; }
+      .feature-strip { gap: 10px; padding-top: 17px; }
+      .feature { display: block; }
+      .feature > .icon { margin-bottom: 8px; }
+      .feature strong { font-size: 12px; }
+      .feature small { font-size: 11px; }
+      .control-panel { padding: 24px 18px; }
+      .tab { font-size: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field-label { font-size: 14px; }
+      .field { font-size: 16px; }
+      .panel-topline { font-size: 10px; }
+      .panel-topline .panel-code { font-size: 10px; }
+      .footer-motto { font-size: 10px; letter-spacing: .1em; }
+      .form-options { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .speed-line { display: none; } }
+  </style>
+</head>
+<body id="top" class="antialiased">
+  <div class="scenery" aria-hidden="true">
+    <i class="speed-line" style="--y:17%;--w:19%;--duration:2.7s;--delay:-1.3s"></i>
+    <i class="speed-line" style="--y:29%;--w:26%;--duration:3.3s;--delay:-2.7s"></i>
+    <i class="speed-line hot" style="--y:43%;--w:14%;--duration:2.4s;--delay:-.7s"></i>
+    <i class="speed-line" style="--y:62%;--w:29%;--duration:3.7s;--delay:-1.9s"></i>
+    <i class="speed-line" style="--y:77%;--w:22%;--duration:2.9s;--delay:-2.3s"></i>
+    <i class="speed-line hot" style="--y:90%;--w:18%;--duration:3.1s;--delay:-.4s"></i>
+  </div>
+
+  <header class="site-header page-shell">
+    <div class="brand-group">
+      <a href="#top" class="brand" aria-label="Movexa home">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i></span>
+        <span class="brand-name">movexa<span>.</span></span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <span class="brand-caption mono">Logistics.<br>Accelerated.</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="motion-button transition-colors hover:text-cyan-300" id="motion-toggle" aria-pressed="true" aria-label="Background motion enabled. Pause animations.">
+        <span class="motion-icon" aria-hidden="true"><i></i><i></i><i></i></span><span id="motion-label">Motion on</span>
+      </button>
+      <button type="button" class="outline-button" id="open-tracking">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.3l8 4.5"/></svg>
+        Track shipment
+      </button>
+    </div>
+  </header>
+
+  <main class="main-layout page-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow mono">Built for a world that won't wait</div>
+      <h1 class="hero-title" id="hero-title"><span>Move fast.</span><span class="cyan">Ship smart.</span></h1>
+      <p class="hero-description">Less waiting. More moving.<br>Take control of every shipment. <strong>From the first mile to the finish line.</strong></p>
+
+      <div class="route-visual" role="img" aria-label="Illustrated express route from Dubai to Abu Dhabi, with a shipping parcel moving along a neon route.">
+        <div class="route-topline mono" aria-hidden="true"><span>Express lane / route preview</span><span>DXB <span class="cyan">/</span> AUH</span></div>
+        <svg class="route-art" viewBox="0 0 580 245" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ground-fade" x1="290" y1="20" x2="290" y2="245" gradientUnits="userSpaceOnUse"><stop stop-color="#00f3ff" stop-opacity=".01"/><stop offset=".65" stop-color="#00f3ff" stop-opacity=".07"/><stop offset="1" stop-color="#00f3ff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="parcel-top" x1="250" y1="66" x2="340" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#265664"/><stop offset="1" stop-color="#102832"/></linearGradient>
+            <linearGradient id="lane-color" x1="30" y1="180" x2="540" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#00f3ff" stop-opacity=".05"/><stop offset=".3" stop-color="#00f3ff"/><stop offset=".7" stop-color="#00f3ff"/><stop offset="1" stop-color="#ff7300"/></linearGradient>
+            <radialGradient id="parcel-shadow"><stop stop-color="#00f3ff" stop-opacity=".16"/><stop offset="1" stop-color="#00f3ff" stop-opacity="0"/></radialGradient>
+          </defs>
+          <path d="M0 217 285 40 580 204 296 245Z" fill="url(#ground-fade)"/>
+          <g stroke="#527887" stroke-opacity=".15" stroke-width=".8">
+            <path d="M0 153 240 19M0 191 284 31M13 225 326 46M75 243 369 63M158 245 413 82M241 245 457 102M325 245 501 125M409 245 545 148M492 245 580 190"/>
+            <path d="m17 140 210 105M62 112 273 245M109 86 340 245M157 61 410 245M204 36 479 245M252 24 548 245M302 31 580 198M357 46 580 155"/>
+          </g>
+          <path d="M4 192 130 120 262 194 480 70 576 121" stroke="#00f3ff" stroke-opacity=".06" stroke-width="17"/>
+          <path d="M4 192 130 120 262 194 480 70 576 121" stroke="url(#lane-color)" stroke-width="1.5"/>
+          <path class="route-stream" d="M4 192 130 120 262 194 480 70 576 121" stroke="#a8fbff" stroke-width="2" stroke-dasharray="6 34"/>
+          <path d="m35 207 94-54 132 74L480 102l66 36" stroke="#00f3ff" stroke-opacity=".13"/>
+          <path d="m6 173 124-72 132 74L480 51l95 51" stroke="#00f3ff" stroke-opacity=".13"/>
+          <ellipse cx="288" cy="174" rx="103" ry="34" fill="url(#parcel-shadow)"/>
+          <g class="parcel-motion">
+            <path d="m236 94 57-33 57 33-57 33-57-33Z" fill="url(#parcel-top)" stroke="#81eaf3" stroke-width="1.2"/>
+            <path d="m236 94 57 33v62l-57-33V94Z" fill="#122631" stroke="#41a8b5" stroke-width="1.2"/>
+            <path d="m293 127 57-33v62l-57 33v-62Z" fill="#0a1c26" stroke="#41a8b5" stroke-width="1.2"/>
+            <path d="m260 80 57 33v23l12-7v-23l-57-33-12 7Z" fill="#00f3ff" fill-opacity=".2" stroke="#00f3ff" stroke-width=".8"/>
+            <path d="m247 132 23 13m-23-6 15 9" stroke="#8aafbf" stroke-width="1.5"/>
+            <path d="m307 157 28-16v14l-28 16v-14Z" fill="#00f3ff" fill-opacity=".06" stroke="#3b7182" stroke-width=".8"/>
+            <g stroke="#7baab9" stroke-width="1"><path d="m311 158 0 7m3-9v7m4-9v7m2-8v7m4-10v7m3-9v7m3-9v7"/></g>
+            <path d="M231 88v-7l10-6m103 9 10 6v11m-1 54v8l-10 6m-112-18v9l11 6" stroke="#00f3ff" stroke-opacity=".6"/>
+          </g>
+          <g>
+            <ellipse class="route-signal" cx="130" cy="120" rx="18" ry="10" stroke="#00f3ff" stroke-opacity=".5"/>
+            <ellipse cx="130" cy="120" rx="5" ry="3" fill="#00f3ff"/>
+            <path d="M130 105V86" stroke="#00f3ff" stroke-opacity=".4"/>
+            <text x="130" y="72" text-anchor="middle" fill="#d6e8ed" font-size="13" font-family="Inter, sans-serif" font-weight="600" letter-spacing="1">DXB</text>
+            <ellipse class="route-signal" cx="480" cy="70" rx="18" ry="10" stroke="#ff7300" stroke-opacity=".5"/>
+            <ellipse cx="480" cy="70" rx="5" ry="3" fill="#ff7300"/>
+            <path d="M480 55V35" stroke="#ff7300" stroke-opacity=".5"/>
+            <text x="480" y="22" text-anchor="middle" fill="#ff9e54" font-size="13" font-family="Inter, sans-serif" font-weight="600" letter-spacing="1">AUH</text>
+          </g>
+          <path d="m53 152 33-19m-24 28 15-9m320 35 47-27m-33 31 18-10" stroke="#00f3ff" stroke-opacity=".35"/>
+        </svg>
+      </div>
+
+      <div class="feature-strip">
+        <div class="feature"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><div><strong>Speed built in</strong><small>Express delivery</small></div></div>
+        <div class="feature"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><div><strong>Every mile, visible</strong><small>Shipment tracking</small></div></div>
+        <div class="feature"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><div><strong>You're in control</strong><small>One workspace</small></div></div>
+      </div>
+    </section>
+
+    <section class="panel-frame" aria-label="Movexa account and shipping control">
+      <div class="control-panel">
+        <div class="panel-topline mono"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Your command center</span><span class="panel-code">MVX / ACCESS</span></div>
+        <div class="tabs" role="tablist" aria-label="Account and shipping">
+          <button type="button" class="tab" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" tabindex="0">Login</button>
+          <button type="button" class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" tabindex="-1">Register</button>
+          <button type="button" class="tab" id="tab-shipment" role="tab" aria-selected="false" aria-controls="panel-shipment" tabindex="-1">Create Shipment</button>
+        </div>
+
+        <section id="panel-login" class="tab-panel" role="tabpanel" aria-labelledby="tab-login" tabindex="0">
+          <div class="panel-heading"><h2 class="panel-title">Welcome back, mover.</h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10V7a3 3 0 0 0-6 0v3M6 10h12v10H6z"/><path d="M12 14v2"/></svg></div>
+          <p class="panel-description">Log in. Take control. Keep things moving.</p>
+          <form id="login-form" class="form-stack">
+            <div class="field-group"><label class="field-label" for="login-email">Email address</label><div class="field-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m3 6 9 7 9-7"/></svg><input class="field" id="login-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required></div></div>
+            <div class="field-group"><label class="field-label" for="login-password">Password</label><div class="field-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg><input class="field password" id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="password-toggle" data-password="login-password" aria-controls="login-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+            <div class="form-options"><label class="checkbox-label"><input id="remember-me" name="remember" type="checkbox">Remember me</label><button type="button" class="text-button" id="open-reset">Forgot password?</button></div>
+            <button type="submit" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>Login</button>
+            <p class="form-feedback" id="login-feedback" role="alert" aria-live="assertive" aria-atomic="true"></p>
+          </form>
+          <p class="account-switch">New to the fast lane? <button type="button" class="text-button" data-open-tab="register">Create an account</button></p>
+        </section>
+
+        <section id="panel-register" class="tab-panel" role="tabpanel" aria-labelledby="tab-register" tabindex="0" hidden>
+          <div class="panel-heading"><h2 class="panel-title">Join the fast lane.</h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3m3-14v6m-3-3h6"/></svg></div>
+          <p class="panel-description">Your next move starts with one account.</p>
+          <form id="register-form" class="form-grid">
+            <div class="field-group"><label class="field-label" for="full-name">Full name</label><input class="field" id="full-name" name="fullName" placeholder="Alex Morgan" autocomplete="name" pattern=".*\S.*" required></div>
+            <div class="field-group"><label class="field-label" for="phone">Phone number</label><input class="field" id="phone" name="phone" type="tel" placeholder="+971 50 123 4567" autocomplete="tel" pattern=".*\S.*" required></div>
+            <div class="field-group full-width"><label class="field-label" for="register-email">Email address</label><input class="field" id="register-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+            <div class="field-group full-width"><label class="field-label" for="register-password">Password <span class="optional">/ 8+ characters</span></label><div class="field-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg><input class="field password" id="register-password" name="password" type="password" placeholder="Create a strong password" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" data-password="register-password" aria-controls="register-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+            <div class="field-group full-width"><label class="field-label" for="role">Account role</label><select class="field" id="role" name="role" required aria-describedby="role-hint"><option value="Customer" selected>Customer</option><option value="Driver" disabled>Driver (administrator only)</option><option value="Branch Manager" disabled>Branch Manager (administrator only)</option></select><p class="tracking-hint" id="role-hint">Staff accounts are created by an administrator.</p></div>
+            <button type="submit" class="primary full-width">Create account</button>
+            <p class="form-feedback full-width" id="register-feedback" role="alert" aria-live="assertive" aria-atomic="true"></p>
+          </form>
+          <p class="account-switch">Already on board? <button type="button" class="text-button" data-open-tab="login">Login</button></p>
+        </section>
+
+        <section id="panel-shipment" class="tab-panel" role="tabpanel" aria-labelledby="tab-shipment" tabindex="0" hidden>
+          <div class="panel-heading"><h2 class="panel-title">Ready. Set. Ship.</h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></div>
+          <p class="panel-description">Set the route. We'll handle the momentum.</p>
+          <form id="shipment-form" class="form-grid">
+            <div class="field-group"><label class="field-label" for="sender">Sender name</label><input class="field" id="sender" name="sender" placeholder="Who's sending?" autocomplete="section-sender name" pattern=".*\S.*" required></div>
+            <div class="field-group"><label class="field-label" for="receiver">Recipient name</label><input class="field" id="receiver" name="receiver" placeholder="Who's receiving?" autocomplete="section-recipient name" pattern=".*\S.*" required></div>
+            <div class="field-group full-width"><label class="field-label" for="origin">Pickup address</label><input class="field" id="origin" name="origin" placeholder="Street, city, postal code" autocomplete="section-sender street-address" pattern=".*\S.*" required></div>
+            <div class="field-group full-width"><label class="field-label" for="destination">Destination address</label><input class="field" id="destination" name="destination" placeholder="Street, city, postal code" autocomplete="section-recipient street-address" pattern=".*\S.*" required></div>
+            <div class="field-group"><label class="field-label" for="weight">Weight <span class="optional">/ kg</span></label><input class="field" id="weight" name="weight" type="number" placeholder="2.50" min="0.01" step="0.01" inputmode="decimal" required></div>
+            <div class="field-group"><label class="field-label" for="shipment-type">Package type</label><select class="field" id="shipment-type" name="type" required><option value="NORMAL">Normal</option><option value="EXPRESS">Express</option><option value="FRAGILE">Fragile</option></select></div>
+            <div class="field-group full-width"><label class="field-label" for="delivery-service">Delivery service</label><select class="field" id="delivery-service" name="service" required><option value="Standard">Standard</option><option value="Express">Express</option><option value="Same day">Same day</option></select></div>
+            <button type="submit" class="primary full-width"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>Create shipment</button>
+            <p class="form-feedback full-width" id="shipment-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          </form>
+          <p class="account-switch"><button type="button" class="text-button" id="track-created">Track a demo shipment</button></p>
+        </section>
+
+        <div class="secure-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg>Less friction. More forward.</div>
+        <p class="demo-note">Live account access · Shipment and password recovery previews.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-shell"><span>© <span id="year">2026</span> Movexa. All moves matter.</span><span class="footer-motto mono">Built for momentum<span class="footer-mark" aria-hidden="true"><i></i><i></i><i></i></span></span></footer>
+
+  <dialog id="tracking-dialog" aria-labelledby="tracking-title" aria-describedby="tracking-description">
+    <div class="dialog-top"><h2 class="panel-title" id="tracking-title">Locate your shipment.</h2><button class="close-button" type="button" data-close-dialog="tracking-dialog" aria-label="Close tracking"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="panel-description" id="tracking-description">Follow the journey, one milestone at a time.</p>
+    <form id="tracking-form" class="form-stack">
+      <div><label class="field-label" for="tracking-number">Tracking number</label><input class="field mono" id="tracking-number" name="trackingNumber" placeholder="MVX-789456" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-hint tracking-feedback" required></div>
+      <button type="submit" class="primary">Track shipment</button>
+      <p class="form-feedback" id="tracking-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    </form>
+    <p class="tracking-hint" id="tracking-hint">Try a demo: <button type="button" class="text-button mono" id="try-demo">MVX-789456</button><br>Demo tracking records last for this page session.</p>
+    <div class="tracking-result" id="tracking-result" hidden>
+      <div class="result-header"><strong class="mono" id="result-number"></strong><span class="cyan" id="result-status"></span></div>
+      <ol class="tracking-steps" aria-label="Shipment progress"><li class="tracking-step"><span class="step-node" aria-hidden="true"></span>Created</li><li class="tracking-step"><span class="step-node" aria-hidden="true"></span>In transit</li><li class="tracking-step"><span class="step-node" aria-hidden="true"></span>Delivered</li></ol>
+    </div>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <div class="dialog-top"><h2 class="panel-title" id="reset-title">Get back on track.</h2><button class="close-button" type="button" data-close-dialog="reset-dialog" aria-label="Close password reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="panel-description" id="reset-description">Enter your account email to preview password recovery.</p>
+    <form id="reset-form" class="form-stack"><div><label class="field-label" for="reset-email">Email address</label><input class="field" id="reset-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div><button type="submit" class="primary">Reset password</button><p class="form-feedback" id="reset-feedback" role="status" aria-live="polite" aria-atomic="true"></p></form>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+      const byId = id => document.getElementById(id);
+      const API_BASE_URL = 'http://127.0.0.1:8000/api';
+      const TOKEN_KEY = 'access_token';
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+
+      function activateTab(name, focus = false) {
+        if (!tabs.some(tab => tab.id === `tab-${name}`)) return;
+        tabs.forEach(tab => {
+          const active = tab.id === `tab-${name}`;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active && focus) tab.focus();
+        });
+        panels.forEach(panel => { panel.hidden = panel.id !== `panel-${name}`; });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab.id.slice(4)));
+        tab.addEventListener('keydown', event => {
+          const destinations = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+          if (Object.hasOwn(destinations, event.key)) {
+            event.preventDefault();
+            activateTab(tabs[destinations[event.key]].id.slice(4), true);
+          }
+        });
+      });
+      document.querySelectorAll('[data-open-tab]').forEach(button => button.addEventListener('click', () => activateTab(button.dataset.openTab, true)));
+
+      document.querySelectorAll('[data-password]').forEach(button => {
+        button.addEventListener('click', () => {
+          const input = byId(button.dataset.password);
+          const visible = input.type === 'password';
+          input.type = visible ? 'text' : 'password';
+          button.textContent = visible ? 'Hide' : 'Show';
+          button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+          button.setAttribute('aria-pressed', String(visible));
+        });
+      });
+
+      // Motion preference stays in memory; authentication uses localStorage.
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function setMotion(enabled) {
+        document.body.classList.toggle('motion-paused', !enabled);
+        byId('motion-toggle').setAttribute('aria-pressed', String(enabled));
+        byId('motion-toggle').setAttribute('aria-label', enabled ? 'Background motion enabled. Pause animations.' : 'Background motion paused. Enable animations.');
+        byId('motion-label').textContent = enabled ? 'Motion on' : 'Motion off';
+        // The operating system's reduced-motion preference always takes priority.
+        byId('motion-toggle').disabled = reducedMotion.matches;
+        if (reducedMotion.matches) byId('motion-toggle').setAttribute('aria-label', 'Animations paused by your reduced motion preference.');
+      }
+      setMotion(!reducedMotion.matches);
+      byId('motion-toggle').addEventListener('click', () => setMotion(document.body.classList.contains('motion-paused')));
+      reducedMotion.addEventListener('change', event => setMotion(!event.matches));
+
+      function feedback(id, message, kind = 'success') {
+        const element = byId(id);
+        element.textContent = message;
+        element.dataset.kind = kind;
+      }
+
+      async function postAuth(path, payload) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(`${API_BASE_URL}${path}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            credentials: 'omit',
+            body: JSON.stringify(payload),
+            signal: controller.signal,
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            let message = typeof data?.detail === 'string' ? data.detail : '';
+            if (Array.isArray(data?.detail)) {
+              message = data.detail.map(error => error.msg).filter(Boolean).join(' ');
+            }
+            throw new Error(message || `Request failed (${response.status}). Please try again.`);
+          }
+          if (!data || typeof data !== 'object') {
+            throw new Error('The server returned an invalid response. Please try again.');
+          }
+          return data;
+        } catch (error) {
+          if (error.name === 'AbortError') throw new Error('The request timed out. Please try again.');
+          if (error instanceof TypeError) throw new Error('Could not connect to Movexa. Check that the server is running and try again.');
+          throw error;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      function authFeedback(id, message, kind) {
+        feedback(id, message, kind);
+        if (kind !== 'pending') byId(id).scrollIntoView({ block: 'nearest' });
+      }
+
+      function setSubmitting(form, submitting) {
+        form.querySelector('button[type="submit"]').disabled = submitting;
+        form.setAttribute('aria-busy', String(submitting));
+      }
+
+      // HTML constraint validation runs before submitting credentials to the API.
+      byId('login-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (form.querySelector('button[type="submit"]').disabled) return;
+        const payload = {
+          email: byId('login-email').value.trim(),
+          password: byId('login-password').value,
+        };
+        setSubmitting(form, true);
+        authFeedback('login-feedback', 'Signing in...', 'pending');
+        try {
+          try {
+            localStorage.removeItem(TOKEN_KEY);
+          } catch {
+            throw new Error('Browser storage is unavailable. Allow site storage and try again.');
+          }
+          const data = await postAuth('/auth/login', payload);
+          if (typeof data.access_token !== 'string' || !data.access_token.trim()) {
+            throw new Error('The server did not return a login token. Please try again.');
+          }
+          try {
+            localStorage.setItem(TOKEN_KEY, data.access_token);
+          } catch {
+            throw new Error('Your login could not be saved. Allow site storage and try again.');
+          }
+          byId('login-password').value = '';
+          authFeedback('login-feedback', 'Login successful! You are now signed in to Movexa.', 'success');
+        } catch (error) {
+          authFeedback('login-feedback', `Login failed: ${error.message}`, 'error');
+        } finally {
+          setSubmitting(form, false);
+        }
+      });
+
+      byId('register-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (form.querySelector('button[type="submit"]').disabled) return;
+        if (byId('role').value !== 'Customer') {
+          authFeedback('register-feedback', 'Only customers can register here. Staff accounts are created by an administrator.', 'error');
+          return;
+        }
+        const payload = {
+          full_name: byId('full-name').value.trim(),
+          email: byId('register-email').value.trim(),
+          phone: byId('phone').value.trim(),
+          password: byId('register-password').value,
+        };
+        setSubmitting(form, true);
+        authFeedback('register-feedback', 'Creating your account...', 'pending');
+        try {
+          await postAuth('/auth/register', payload);
+          byId('login-email').value = payload.email;
+          byId('register-password').value = '';
+          authFeedback('register-feedback', 'Registration successful! Your customer account is ready. Open Login to sign in.', 'success');
+        } catch (error) {
+          authFeedback('register-feedback', `Registration failed: ${error.message}`, 'error');
+        } finally {
+          setSubmitting(form, false);
+        }
+      });
+
+      const trackingDialog = byId('tracking-dialog');
+      let dialogOpener = null;
+      function openDialog(id, opener) {
+        dialogOpener = opener;
+        byId(id).showModal();
+      }
+      document.querySelectorAll('dialog').forEach(dialog => {
+        dialog.addEventListener('close', () => {
+          if (dialogOpener) dialogOpener.focus();
+          dialogOpener = null;
+        });
+        dialog.addEventListener('click', event => {
+          const rect = dialog.getBoundingClientRect();
+          if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+        });
+      });
+      document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => byId(button.dataset.closeDialog).close()));
+      byId('open-tracking').addEventListener('click', event => openDialog('tracking-dialog', event.currentTarget));
+      byId('open-reset').addEventListener('click', event => {
+        byId('reset-email').value = byId('login-email').value;
+        feedback('reset-feedback', '');
+        openDialog('reset-dialog', event.currentTarget);
+      });
+      byId('reset-form').addEventListener('submit', event => {
+        event.preventDefault();
+        feedback('reset-feedback', 'Recovery preview complete. This demo does not send emails.');
+      });
+
+      const shipments = new Map([['MVX-789456', 1], ['MVX-456123', 2]]);
+      const stages = ['Created', 'In transit', 'Delivered'];
+      let latestShipment = '';
+      function trackShipment(rawNumber) {
+        const number = rawNumber.trim().toUpperCase();
+        byId('tracking-number').value = number;
+        byId('tracking-result').hidden = true;
+        if (!/^MVX-\d{6}$/.test(number) || !shipments.has(number)) {
+          byId('tracking-number').setAttribute('aria-invalid', 'true');
+          feedback('tracking-feedback', /^MVX-\d{6}$/.test(number) ? 'No demo shipment found. Try MVX-789456 or create a shipment.' : 'Use a tracking number in the format MVX-789456.', 'error');
+          return;
+        }
+        const stage = shipments.get(number);
+        byId('tracking-number').removeAttribute('aria-invalid');
+        byId('result-number').textContent = number;
+        byId('result-status').textContent = stages[stage];
+        document.querySelectorAll('.tracking-step').forEach((step, index) => {
+          step.classList.toggle('done', index < stage);
+          if (index === stage) step.setAttribute('aria-current', 'step');
+          else step.removeAttribute('aria-current');
+        });
+        byId('tracking-result').hidden = false;
+        feedback('tracking-feedback', `Demo shipment ${number}: ${stages[stage]}. Milestone ${stage + 1} of 3.`);
+      }
+      byId('tracking-form').addEventListener('submit', event => { event.preventDefault(); trackShipment(byId('tracking-number').value); });
+      byId('try-demo').addEventListener('click', () => trackShipment('MVX-789456'));
+      byId('tracking-number').addEventListener('input', () => {
+        byId('tracking-number').removeAttribute('aria-invalid');
+        byId('tracking-result').hidden = true;
+        feedback('tracking-feedback', '');
+      });
+      byId('shipment-form').addEventListener('submit', event => {
+        event.preventDefault();
+        let number;
+        do { number = `MVX-${Math.floor(100000 + Math.random() * 900000)}`; } while (shipments.has(number));
+        shipments.set(number, 0);
+        latestShipment = number;
+        feedback('shipment-feedback', `Demo shipment ${number} created. Select “Track your shipment” below to view its progress. No delivery has been booked.`);
+        byId('track-created').textContent = 'Track your shipment';
+      });
+      byId('track-created').addEventListener('click', event => {
+        openDialog('tracking-dialog', event.currentTarget);
+        trackShipment(latestShipment || 'MVX-789456');
+      });
+      byId('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
