@@ -1,10 +1,18 @@
-from datetime import UTC, datetime
+"""User business rules, authentication, authorization, and password hashing."""
 
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm.exc import StaleDataError
+from datetime import UTC, datetime
+from typing import Any
+
+import jwt
 
 from app.core.config import settings
-from app.core.errors import AuthError, ConflictError, NotFoundError, UnprocessableError
+from app.core.errors import (
+    AuthError,
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+    UnprocessableError,
+)
 from app.core.security import (
     DUMMY_HASH,
     SecurityUtils,
@@ -13,6 +21,7 @@ from app.core.security import (
     verify_password,
 )
 from app.modules.branches.repository import BranchRepository
+from app.modules.users.exceptions import ConcurrentUserUpdateError, DuplicateEmailError
 from app.modules.users.models import (
     STAFF_ROLES,
     Admin,
@@ -57,9 +66,8 @@ class AuthService:
         )
         try:
             return self.users.save(user)
-        except IntegrityError:
-            self.users.rollback()
-            raise ConflictError("Email already registered")
+        except DuplicateEmailError as exc:
+            raise ConflictError("Email already registered") from exc
 
     def register_customer(self, data: RegisterIn) -> Customer:
         return self.register(data)
@@ -78,6 +86,30 @@ class AuthService:
 
     def login(self, data: LoginIn) -> TokenOut:
         return self.authenticate(str(data.email), data.password)
+
+    def validate_access_token(self, token: str) -> dict[str, Any]:
+        try:
+            payload = decode_access_token(token)
+        except jwt.PyJWTError as exc:
+            raise AuthError("Invalid or expired token") from exc
+        if self.tokens.is_revoked(payload["jti"]):
+            raise AuthError("Token was logged out")
+        return payload
+
+    def get_authenticated_user(self, payload: dict[str, Any]) -> User:
+        try:
+            user_id = int(payload["sub"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AuthError("Invalid token") from exc
+        user = self.users.find_by_id(user_id)
+        if user is None or user.status != "ACTIVE":
+            raise AuthError("User account is unavailable")
+        return user
+
+    def authorize_roles(self, user: User, *roles: Role) -> User:
+        if not any(SecurityUtils.check_role(user, role) for role in roles):
+            raise ForbiddenError("You do not have permission to do this")
+        return user
 
     def logout(self, token: str | dict) -> None:
         payload = decode_access_token(token) if isinstance(token, str) else token
@@ -128,9 +160,8 @@ class UserManagementService:
     def _add(self, user: User) -> User:
         try:
             return self.users.save(user)
-        except IntegrityError:
-            self.users.rollback()
-            raise ConflictError("Email already registered")
+        except DuplicateEmailError as exc:
+            raise ConflictError("Email already registered") from exc
 
     def create_staff_account(self, data: StaffCreateIn) -> User:
         role = Role(data.role.value)
@@ -213,7 +244,7 @@ class UserManagementService:
             )
         try:
             return self.users.update(user, changes)
-        except StaleDataError as exc:
+        except ConcurrentUserUpdateError as exc:
             raise ConflictError(str(exc)) from exc
 
 

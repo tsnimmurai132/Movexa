@@ -1,13 +1,13 @@
+"""HTTP credential extraction and dependency wiring for user services."""
+
 from typing import Annotated
 
-import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.errors import AuthError, ForbiddenError
-from app.core.security import SecurityUtils, decode_access_token
+from app.core.errors import AuthError
 from app.modules.branches.repository import BranchRepository
 from app.modules.users.models import Role, User
 from app.modules.users.repository import TokenRepository, UserRepository
@@ -29,37 +29,25 @@ get_user_management_service = get_staff_service
 
 def get_token_payload(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    db: Annotated[Session, Depends(get_db)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> dict:
     if credentials is None:
         raise AuthError("Not authenticated")
-    try:
-        payload = decode_access_token(credentials.credentials)
-    except jwt.PyJWTError:
-        raise AuthError("Invalid or expired token")
-    if TokenRepository(db).is_revoked(payload["jti"]):
-        raise AuthError("Token was logged out")
-    return payload
+    return service.validate_access_token(credentials.credentials)
 
 
 def get_current_user(
     payload: Annotated[dict, Depends(get_token_payload)],
-    db: Annotated[Session, Depends(get_db)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> User:
-    try:
-        user_id = int(payload["sub"])
-    except (KeyError, TypeError, ValueError):
-        raise AuthError("Invalid token")
-    user = UserRepository(db).find_by_id(user_id)
-    if user is None or user.status != "ACTIVE":
-        raise AuthError("User account is unavailable")
-    return user
+    return service.get_authenticated_user(payload)
 
 
 def require_roles(*roles: Role):
-    def checker(user: Annotated[User, Depends(get_current_user)]) -> User:
-        if not any(SecurityUtils.check_role(user, role) for role in roles):
-            raise ForbiddenError("You do not have permission to do this")
-        return user
+    def checker(
+        user: Annotated[User, Depends(get_current_user)],
+        service: Annotated[AuthService, Depends(get_auth_service)],
+    ) -> User:
+        return service.authorize_roles(user, *roles)
 
     return checker
