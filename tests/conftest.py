@@ -21,10 +21,13 @@ def password_hash() -> str:
 def db(monkeypatch) -> Generator[Session, None, None]:
     # Configure the application before importing it; tests never connect to .env's DB.
     monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     monkeypatch.setenv(
         "SECRET_KEY", "sprint1-test-only-signing-key-with-at-least-32-bytes"
     )
     from app.core.database import Base
+    from app.modules.payments import models as _payments  # noqa: F401
+    from app.modules.shipments import models as _shipments  # noqa: F401
     from app.modules.users import models as _models  # noqa: F401
 
     engine = create_engine(

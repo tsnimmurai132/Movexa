@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080d19'/%3E%3Cpath d='M7 24V8l9 9 9-9v16' fill='none' stroke='%236bf3ec' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Your Movexa shipping desk. Sign in, send a shipment, and follow every move.">
+  <title>Movexa — Your next move</title>
+  <style>
+    :root { color-scheme: dark; --bg: #080d19; --panel: rgba(20,29,47,.76); --line: #adc7e721; --text: #f0f5fc; --muted: #9baac0; --cyan: #6bf3ec; --orange: #ffab75; --red: #ffaaa8; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font: 14px/1.6 "Segoe UI", Arial, sans-serif; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(ellipse at 8% 24%, #12343970, transparent 43%), radial-gradient(ellipse at 93% 12%, #3e294f60, transparent 38%), linear-gradient(140deg, #080e19, #101324 60%, #090d18); }
+    body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .17; background-image: radial-gradient(#adc3e3 .5px, transparent .5px); background-size: 32px 32px; mask-image: linear-gradient(#000, transparent 65%); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    a { color: inherit; text-decoration: none; }
+    button, a, input { outline-offset: 5px; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--cyan); }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; }
+    .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .shell { width: min(1240px, calc(100% - 80px)); margin-inline: auto; }
+    .skip-link { position: fixed; top: 12px; left: 12px; z-index: 20; padding: 10px 18px; border-radius: 8px; background: var(--cyan); color: var(--bg); transform: translateY(-180%); }
+    .skip-link:focus { transform: translateY(0); }
+    .speed-lines { position: fixed; z-index: -1; width: 1000px; height: 450px; top: 20px; right: -270px; transform: rotate(-28deg); overflow: hidden; pointer-events: none; opacity: .45; }
+    .speed-lines i { position: absolute; right: 0; width: 90%; height: 1px; background: linear-gradient(90deg, transparent, #62dce750, transparent); }
+    .speed-lines i:nth-child(1) { top: 20%; width: 65%; }
+    .speed-lines i:nth-child(2) { top: 28%; height: 2px; }
+    .speed-lines i:nth-child(3) { top: 45%; width: 75%; background: linear-gradient(90deg, transparent, #ffab7570, transparent); }
+    .speed-lines i:nth-child(4) { top: 70%; }
+    .speed-lines i:nth-child(5) { top: 74%; width: 55%; }
+    .site-header { min-height: 110px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 11px; }
+    .brand-mark { width: 43px; height: 39px; color: var(--cyan); filter: drop-shadow(0 0 12px #6bf3ec30); }
+    .brand-name { display: block; font-size: 24px; font-weight: 850; font-style: italic; letter-spacing: 2.5px; line-height: 1.1; }
+    .brand-caption { display: block; margin-top: 7px; color: var(--muted); font-size: 9px; letter-spacing: 3.2px; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link { padding: 9px 17px; border-radius: 30px; font-size: 12px; color: #b5c1d3; transition: background .2s, color .2s; }
+    .nav-link:hover { color: white; background: #ffffff08; }
+    .nav-link.active { color: var(--cyan); background: #6bf3ec0b; border: 1px solid #6bf3ec1c; }
+    .session-badge { display: flex; gap: 9px; align-items: center; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .session-dot { width: 6px; height: 6px; border-radius: 50%; background: #70809a; }
+    .is-authenticated .session-dot { background: var(--cyan); box-shadow: 0 0 12px #6bf3ec70; }
+    .is-authenticated .session-badge { color: var(--cyan); }
+    .hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; min-height: 335px; padding: 40px 0 38px; gap: 24px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--cyan); font-size: 10px; font-weight: 600; letter-spacing: 2.6px; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+    h1 { margin: 18px 0; font-size: clamp(42px, 4.9vw, 65px); font-weight: 650; line-height: 1.08; letter-spacing: -2.8px; }
+    h1 span { color: var(--cyan); }
+    .hero-copy > p { max-width: 435px; font-size: 13px; line-height: 1.85; color: var(--muted); }
+    .journey-steps { display: flex; align-items: center; gap: 13px; margin-top: 22px; font-size: 10px; letter-spacing: .4px; color: #c1cddd; }
+    .journey-steps b { font-weight: 500; color: var(--cyan); margin-right: 5px; }
+    .journey-steps .connector { width: 23px; height: 1px; background: #67818d50; }
+    .hero-art { position: relative; min-width: 0; }
+    .hero-art > svg { width: 100%; height: 270px; overflow: visible; }
+    .parcel-float { animation: parcel-float 7s ease-in-out infinite; transform-origin: center; }
+    @keyframes parcel-float { 50% { transform: translateY(-8px); } }
+    .art-caption { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #b8c8d8; font-size: 9px; letter-spacing: 2px; }
+    .art-caption::before { content: ""; width: 4px; height: 4px; border-radius: 100%; background: var(--orange); box-shadow: 0 0 9px #ffab75; }
+    .desk-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 17px; }
+    .desk-heading h2 { font-size: 10px; letter-spacing: 2.3px; font-weight: 500; color: #b3c1d5; }
+    .desk-heading span { font-size: 10px; color: #8293aa; }
+    .workspace { display: grid; grid-template-columns: 300px minmax(0,1fr); align-items: start; gap: 22px; }
+    .glass { position: relative; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: 0 18px 60px #00000024, inset 0 1px 0 #ffffff06; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+    .glass::before { content: ""; position: absolute; top: -1px; left: 28px; right: 28px; height: 1px; background: linear-gradient(90deg, transparent, #b0d6e53b, transparent); pointer-events: none; }
+    .account-card { padding: 27px; overflow: hidden; scroll-margin-top: 25px; }
+    .account-card::after { content: ""; position: absolute; width: 180px; height: 180px; top: -130px; right: -75px; background: #6bf3ec17; border-radius: 50%; filter: blur(25px); pointer-events: none; }
+    .card-eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--muted); font-size: 9px; letter-spacing: 2px; }
+    .card-eyebrow span { color: var(--cyan); font-size: 10px; }
+    .account-symbol { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 17px; color: var(--cyan); border: 1px solid #6bf3ec25; border-radius: 14px; background: linear-gradient(145deg, #6bf3ec12, #6bf3ec03); }
+    .account-card h2 { font-size: 24px; line-height: 1.3; letter-spacing: -.6px; font-weight: 600; }
+    .account-copy { margin: 9px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .login-form { display: grid; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: #c3cfe0; font-size: 11px; }
+    .field input, .password-wrap { width: 100%; min-width: 0; height: 43px; border: 1px solid #9eafd525; border-radius: 9px; background: #080f1b80; color: var(--text); transition: border-color .2s, box-shadow .2s; }
+    .field input { padding: 0 12px; font-size: 12px; }
+    .field input::placeholder { color: #77879f; opacity: 1; }
+    .field input:hover { border-color: #a4c5de42; }
+    .field input:focus { outline: none; border-color: #6bf3ec90; box-shadow: 0 0 0 3px #6bf3ec0c; }
+    .field input:autofill { box-shadow: 0 0 0 40px #132735 inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
+    .password-wrap { display: flex; align-items: center; }
+    .password-wrap:focus-within { border-color: #6bf3ec90; box-shadow: 0 0 0 3px #6bf3ec0c; }
+    .password-wrap input, .password-wrap input:focus { height: 100%; border: 0; background: transparent; box-shadow: none; }
+    .password-toggle { display: grid; place-items: center; align-self: stretch; width: 42px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: #9baac0; }
+    .password-toggle:hover { color: var(--cyan); }
+    .password-toggle .icon { width: 17px; height: 17px; }
+    .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 45px; padding: 11px 20px; border: 1px solid #8bfff5; border-radius: 9px; background: linear-gradient(120deg, #9affec, #5ee3e9); color: #09232a; font-size: 12px; font-weight: 700; box-shadow: 0 4px 22px #6bf3ec12; transition: box-shadow .2s, transform .2s; }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 26px #6bf3ec26; }
+    .primary-button .icon { width: 17px; height: 17px; }
+    .login-form .primary-button { width: 100%; margin-top: 3px; }
+    .account-footnote { display: flex; align-items: flex-start; gap: 8px; padding-top: 18px; margin-top: 20px; border-top: 1px solid var(--line); color: #8fa1b8; font-size: 10px; line-height: 1.8; }
+    .account-footnote .icon { width: 13px; height: 13px; margin-top: 3px; color: var(--cyan); }
+    .account-session { display: grid; gap: 20px; }
+    .connected-label { display: flex; gap: 8px; align-items: center; padding: 14px; border: 1px solid #6bf3ec25; border-radius: 11px; background: #6bf3ec06; color: var(--cyan); font-size: 12px; }
+    .connected-label .session-dot { background: var(--cyan); }
+    .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 15px; min-height: 41px; border: 1px solid #abc1df26; border-radius: 9px; background: #ffffff04; color: #c3cfe0; font-size: 11px; transition: background .2s, border-color .2s; }
+    .secondary-button:hover:not(:disabled) { background: #ffffff09; border-color: #a3bfd34d; }
+    .secondary-button .icon { width: 14px; height: 14px; }
+    .small-note { border-left: 1px solid #ffab7560; padding-left: 12px; margin: 21px 5px 0; color: #93a3ba; font-size: 11px; line-height: 1.85; }
+    .small-note strong { display: block; color: var(--orange); font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+    .shipment-card { padding: 27px 29px 23px; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
+    .panel-heading h2 { font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -.4px; }
+    .panel-heading p { margin-top: 5px; font-size: 11px; color: var(--muted); }
+    .heading-icon { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffab7525; background: #ffab7508; border-radius: 12px; color: var(--orange); }
+    .form-people { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-block: 23px; }
+    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .person-fields { display: grid; gap: 13px; }
+    .person-fields legend { float: left; display: flex; align-items: center; width: 100%; gap: 9px; margin-bottom: 17px; color: #d4deec; font-size: 11px; font-weight: 500; }
+    .person-fields legend::before { content: ""; width: 7px; height: 7px; border: 1px solid var(--cyan); border-radius: 50%; box-shadow: 0 0 0 4px #6bf3ec09; }
+    .person-fields.receiver legend::before { border-color: var(--orange); box-shadow: 0 0 0 4px #ffab7509; }
+    .parcel-fields { display: grid; grid-template-columns: 130px 1fr; align-items: end; gap: 24px; padding: 21px 0 23px; border-block: 1px solid var(--line); }
+    .weight-wrap { position: relative; }
+    .weight-wrap input { padding-right: 34px; }
+    .weight-wrap > span { position: absolute; top: 12px; right: 12px; color: #8fa1b8; font-size: 11px; pointer-events: none; }
+    .service-field legend { margin-bottom: 8px; color: #c3cfe0; font-size: 11px; }
+    .service-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .service-option { display: flex; align-items: center; gap: 9px; min-height: 54px; padding: 9px 11px; border: 1px solid #9eafd525; border-radius: 10px; background: #080f1b40; cursor: pointer; transition: background .2s, border-color .2s; }
+    .service-option:has(input:checked) { background: #6bf3ec07; border-color: #6bf3ec63; }
+    .service-option.express:has(input:checked) { background: #ffab7507; border-color: #ffab7563; }
+    .service-option > .icon { width: 18px; height: 18px; color: var(--cyan); }
+    .service-option.express > .icon { color: var(--orange); }
+    .service-option strong { display: block; color: #dbe5f3; font-size: 11px; font-weight: 500; line-height: 1.3; }
+    .service-option small { display: block; margin-top: 3px; color: #91a1b8; font-size: 9px; }
+    .service-option input { width: 13px; height: 13px; margin: 0 0 0 auto; accent-color: var(--cyan); flex-shrink: 0; }
+    .service-option.express input { accent-color: var(--orange); }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 21px; }
+    .price-note { max-width: 225px; color: #94a5bc; font-size: 10px; line-height: 1.8; }
+    .price-note strong { color: #d0dcec; font-weight: 500; }
+    .notice { margin-top: 16px; padding: 11px 13px; border: 1px solid #6bf3ec25; border-radius: 9px; background: #6bf3ec07; color: #bcece8; white-space: pre-line; overflow-wrap: anywhere; font-size: 11px; line-height: 1.8; }
+    .notice:empty { display: none; }
+    .notice.error { border-color: #ffaaa830; background: #ffaaa807; color: var(--red); }
+    .shipments-card { margin-top: 24px; padding: 25px 29px 0; overflow: hidden; }
+    .shipments-card .panel-heading { border: 0; padding-bottom: 23px; }
+    .shipments-card .panel-heading h2 { display: flex; align-items: center; gap: 12px; }
+    .count-badge { display: inline-block; padding: 3px 8px; border: 1px solid #9eafd525; border-radius: 6px; color: #a7b9cf; font-size: 10px; letter-spacing: 0; font-weight: 400; }
+    .shipments-card .notice { margin: 0 0 18px; }
+    .table-wrap { margin-inline: -29px; overflow-x: auto; overscroll-behavior-inline: contain; }
+    table { border-collapse: collapse; width: 100%; min-width: 680px; text-align: left; font-size: 12px; }
+    th { padding: 12px 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #090f1d40; color: #a2b1c5; font-weight: 400; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; }
+    td { padding: 19px 22px; border-bottom: 1px solid #9eafd510; color: #b8c7da; }
+    tr:last-child td { border-bottom: 0; }
+    th:first-child, td:first-child { padding-left: 29px; }
+    th:last-child, td:last-child { padding-right: 29px; text-align: right; }
+    tbody tr:hover { background: #ffffff02; }
+    .tracking-code { display: block; color: #e1eaf6; font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; overflow-wrap: anywhere; }
+    .route-cell { font-size: 11px; }
+    .route-cell span { color: #6bf3ec80; margin-inline: 6px; }
+    .service-tag { font-size: 10px; }
+    .service-tag.express { color: var(--orange); }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 6px; background: #93b4d012; color: #b2c5da; font-size: 10px; white-space: nowrap; }
+    .status-pill::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .status-pill.created, .status-pill.in-transit { background: #6bf3ec0b; color: var(--cyan); }
+    .status-pill.picked-up { background: #ffab750c; color: var(--orange); }
+    .status-pill.delivered { background: #a3f8c20b; color: #a3f8c2; }
+    .status-pill.cancelled { background: #ffaaa80b; color: var(--red); }
+    .money { color: #e1eaf6; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11px; }
+    .empty-state { display: flex; align-items: center; justify-content: center; gap: 19px; padding: 32px 20px 40px; border-top: 1px solid var(--line); text-align: left; }
+    .empty-symbol { display: grid; place-items: center; width: 53px; height: 53px; flex-shrink: 0; border: 1px solid #6bf3ec23; border-radius: 16px; background: #6bf3ec04; color: #6bf3ecb0; transform: rotate(-5deg); }
+    .empty-symbol .icon { width: 25px; height: 25px; }
+    .empty-state h3 { color: #d6e0ee; font-size: 13px; font-weight: 500; }
+    .empty-state p { color: #94a5bc; font-size: 11px; margin-top: 4px; }
+    .site-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 27px 0 30px; color: #8293ab; font-size: 10px; letter-spacing: .2px; }
+    .footer-brand { color: #b2c2d4; font-weight: 600; letter-spacing: 2px; margin-right: 10px; }
+    .site-footer a { display: inline-flex; align-items: center; gap: 7px; }
+    .site-footer a:hover { color: var(--cyan); }
+    .site-footer .icon { width: 13px; height: 13px; }
+    @media (min-width: 1500px) { .hero { padding-block: 55px; min-height: 380px; } }
+    @media (max-width: 1100px) {
+      .shell { width: calc(100% - 48px); }
+      .workspace { grid-template-columns: 270px minmax(0,1fr); gap: 18px; }
+      .account-card, .shipment-card { padding-inline: 23px; }
+      .form-people { gap: 20px; }
+      .parcel-fields { grid-template-columns: 105px 1fr; gap: 17px; }
+      .service-option { padding-inline: 8px; gap: 6px; }
+      .service-option > .icon { display: none; }
+      .nav-links { gap: 0; }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .account-card { padding: 25px; }
+      .account-symbol { float: right; margin: 0 0 12px 20px; }
+      .account-card .card-eyebrow { margin-bottom: 13px; }
+      .account-copy { margin-bottom: 20px; }
+      .login-form { grid-template-columns: 1fr 1fr; gap: 15px; }
+      .login-form .primary-button { grid-column: 1 / -1; }
+      .account-footnote { margin-top: 17px; padding-top: 14px; }
+      .small-note { display: none; }
+      .account-session { grid-template-columns: 1fr auto; gap: 16px; }
+      .hero { min-height: 310px; }
+      .hero-art > svg { height: 230px; }
+      .nav-link { padding-inline: 12px; }
+      .service-option > .icon { display: block; }
+      .parcel-fields { grid-template-columns: 130px 1fr; gap: 24px; }
+    }
+    @media (max-width: 640px) {
+      .shell { width: calc(100% - 32px); }
+      .site-header { min-height: 88px; gap: 12px; }
+      .brand-name { font-size: 20px; letter-spacing: 2px; }
+      .brand-mark { width: 33px; height: 32px; }
+      .brand-caption { font-size: 7px; letter-spacing: 2px; }
+      .brand { gap: 8px; }
+      .nav-links { display: none; }
+      .session-badge { font-size: 10px; gap: 6px; }
+      .hero { display: block; padding: 35px 5px 32px; min-height: 0; }
+      h1 { font-size: clamp(43px,9.5vw,60px); letter-spacing: -2px; margin-block: 17px; }
+      .hero-copy > p { max-width: 390px; font-size: 12px; }
+      .hero-art { display: none; }
+      .journey-steps { gap: 9px; font-size: 9px; margin-top: 21px; }
+      .journey-steps .connector { width: 16px; }
+      .eyebrow { font-size: 9px; letter-spacing: 2px; }
+      .desk-heading { gap: 10px; margin-bottom: 14px; }
+      .desk-heading h2 { font-size: 9px; letter-spacing: 1.7px; }
+      .desk-heading span { font-size: 9px; }
+      .glass { border-radius: 20px; }
+      .account-card, .shipment-card { padding: 22px; }
+      .account-card h2 { font-size: 23px; }
+      .login-form { grid-template-columns: 1fr; }
+      .form-people { grid-template-columns: 1fr; gap: 25px; }
+      .person-fields { gap: 14px; }
+      .person-fields legend { margin-bottom: 15px; }
+      .person-fields.receiver { border-top: 1px solid var(--line); padding-top: 21px; }
+      .field { font-size: 12px; }
+      .field input { height: 46px; font-size: 16px; }
+      .password-wrap { height: 46px; }
+      .parcel-fields { grid-template-columns: 1fr; gap: 19px; }
+      .weight-wrap > span { top: 13px; }
+      .service-option { padding: 12px 10px; gap: 7px; }
+      .service-option > .icon { width: 16px; height: 16px; }
+      .form-footer { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+      .form-footer .primary-button { min-height: 47px; }
+      .price-note { max-width: none; text-align: center; }
+      .shipments-card { padding: 22px 22px 0; margin-top: 19px; }
+      .panel-heading h2 { font-size: 19px; }
+      .shipments-card .panel-heading { flex-wrap: wrap; gap: 16px; }
+      .shipments-card .panel-heading h2 { font-size: 19px; gap: 9px; }
+      .shipments-card .secondary-button { min-height: 37px; padding: 8px 11px; }
+      .table-wrap { margin-inline: -22px; }
+      .empty-state { padding: 27px 0 32px; gap: 14px; }
+      .empty-state h3 { font-size: 12px; }
+      .empty-state p { font-size: 10px; }
+      .empty-symbol { width: 45px; height: 45px; border-radius: 13px; }
+      .site-footer { flex-wrap: wrap; padding: 23px 4px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#shipping-desk">Skip to shipping desk</a>
+  <div class="speed-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5v4"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8l1-7Z"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m6-13 5 5-5 5m-7-5h12"/></symbol>
+  </svg>
+  <header class="site-header shell">
+    <a class="brand" href="#top" aria-label="Movexa home"><svg class="brand-mark" viewBox="0 0 48 40" fill="none" aria-hidden="true"><path d="M2 29 15 9h8L10 29H2Zm15 0L30 9h8L25 29h-8Z" fill="currentColor"/><path d="m29 29 13-20h4L33 29h-4Z" fill="currentColor" opacity=".4"/></svg><span><span class="brand-name">MOVEXA</span><span class="brand-caption">DELIVERY IN MOTION</span></span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link active" href="#create-title">Create shipment</a><a class="nav-link" href="#my-shipments-title">My shipments</a><a class="nav-link" id="account-link" href="#login-card">Sign in</a></nav>
+    <div class="session-badge" role="status"><span class="session-dot" aria-hidden="true"></span><span id="session-label">Not signed in</span></div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><div class="eyebrow">A little distance. A lot of possibility.</div><h1 id="hero-title">Your world.<br><span>Always moving.</span></h1><p>From your doorstep to their next chapter. Send something that matters, and keep every delivery in view.</p><div class="journey-steps" aria-label="How it works"><span><b>01</b> Sign in</span><span class="connector" aria-hidden="true"></span><span><b>02</b> Create a shipment</span><span class="connector" aria-hidden="true"></span><span><b>03</b> Follow along</span></div></div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 520 280" fill="none">
+          <defs>
+            <linearGradient id="cube-top" x1="170" y1="60" x2="305" y2="135" gradientUnits="userSpaceOnUse"><stop stop-color="#2c606a"/><stop offset="1" stop-color="#1a3145"/></linearGradient>
+            <linearGradient id="cube-left" x1="170" y1="110" x2="260" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="#203e4a"/><stop offset="1" stop-color="#101d32"/></linearGradient>
+            <linearGradient id="cube-right" x1="260" y1="130" x2="335" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#244b59"/><stop offset="1" stop-color="#0d1b30"/></linearGradient>
+            <linearGradient id="orbit-line" x1="80" y1="230" x2="460" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#6bf3ec" stop-opacity="0"/><stop offset=".4" stop-color="#6bf3ec"/><stop offset="1" stop-color="#ffab75" stop-opacity=".1"/></linearGradient>
+            <radialGradient id="halo"><stop stop-color="#6bf3ec" stop-opacity=".17"/><stop offset="1" stop-color="#6bf3ec" stop-opacity="0"/></radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <ellipse cx="267" cy="152" rx="210" ry="112" fill="url(#halo)"/>
+          <ellipse cx="264" cy="164" rx="208" ry="62" transform="rotate(-19 264 164)" stroke="#79b6c1" stroke-opacity=".11"/>
+          <ellipse cx="264" cy="164" rx="185" ry="43" transform="rotate(-19 264 164)" stroke="#79b6c1" stroke-opacity=".12" stroke-dasharray="2 9"/>
+          <path d="m46 185 77-29m-54 51 68-26M347 77l102-35M360 98l135-47M380 115l75-24" stroke="#6bf3ec" stroke-opacity=".18"/><path d="m93 238 60-22M370 63l44-16" stroke="#ffab75" stroke-opacity=".45" stroke-width="2"/>
+          <g class="parcel-float"><path d="m180 101 80-44 80 44-80 46-80-46Z" fill="url(#cube-top)" stroke="#8ae8e0" stroke-opacity=".6"/><path d="M180 101v92l80 46v-92l-80-46Z" fill="url(#cube-left)" stroke="#6bf3ec" stroke-opacity=".28"/><path d="m260 147 80-46v92l-80 46v-92Z" fill="url(#cube-right)" stroke="#6bf3ec" stroke-opacity=".45"/><path d="m212 83 80 46v32l17-10v-32l-80-46-17 10Z" fill="#ffab75" fill-opacity=".8"/><path d="m197 144 44 25v27l-44-25v-27Z" fill="#c0ecf2" fill-opacity=".05" stroke="#c0ecf2" stroke-opacity=".15"/><path d="m205 157 14 8m-14-2 25 14m-25-8 18 10" stroke="#c0ecf2" stroke-opacity=".6" stroke-width="2"/><path d="m276 195 15-27 7-4-11 19 17-10-15 27-7 4 11-19-17 10Z" fill="#6bf3ec" fill-opacity=".85"/><path d="m180 101 80 46 80-46M260 147v92" stroke="#a4fff0" stroke-opacity=".36"/></g>
+          <path d="M70 210c22 34 145 14 244-21 90-32 161-74 153-100" stroke="url(#orbit-line)" stroke-width="1.5"/><circle cx="108" cy="220" r="8" fill="#6bf3ec" opacity=".2" filter="url(#glow)"/><circle cx="108" cy="220" r="3" fill="#6bf3ec"/><circle cx="420" cy="139" r="7" fill="#ffab75" opacity=".3" filter="url(#glow)"/><circle cx="420" cy="139" r="3" fill="#ffab75"/>
+          <path d="M108 234v12m312-122v-13" stroke="#8aa4b6" stroke-opacity=".4"/><text x="73" y="260" fill="#8faabd" font-size="8" letter-spacing="2" font-family="Segoe UI,sans-serif">FROM HERE</text><text x="384" y="99" fill="#8faabd" font-size="8" letter-spacing="2" font-family="Segoe UI,sans-serif">TO THERE</text><path d="M154 48v8m-4-4h8M371 222v8m-4-4h8" stroke="#8faabd" stroke-opacity=".3"/>
+        </svg><div class="art-caption">GOOD THINGS ARE ON THE MOVE</div>
+      </div>
+    </section>
+    <div class="desk-heading" id="shipping-desk"><h2>YOUR SHIPPING DESK</h2><span>One place. Every journey.</span></div>
+    <div class="workspace">
+      <aside>
+        <section class="glass account-card" id="login-card" aria-labelledby="account-title">
+          <div class="card-eyebrow"><span>01</span> YOUR ACCOUNT</div><div class="account-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg></div><h2 id="account-title">Welcome back.</h2><p class="account-copy" id="account-copy">Sign in to send your next shipment and pick up where you left off.</p>
+          <form id="login-form" class="login-form">
+            <label class="field">Email address<input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label>
+            <div class="field"><label for="login-password">Password</label><span class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" id="toggle-password" type="button" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg></button></span></div>
+            <button class="primary-button" id="login-button" type="submit"><span id="login-button-label">Sign in</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+          </form>
+          <div id="account-session" class="account-session" hidden><div class="connected-label"><span class="session-dot" aria-hidden="true"></span>Account connected</div><button id="logout-button" type="button" class="secondary-button"><svg class="icon" aria-hidden="true"><use href="#icon-logout"/></svg>Sign out</button></div>
+          <p id="login-message" class="notice" role="status" aria-live="polite"></p><div class="account-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg><span>Use your existing Movexa customer account. Your shipments stay with your account.</span></div>
+        </section>
+        <p class="small-note"><strong>A small parcel. A big possibility.</strong>Birthday surprises, new beginnings, everyday essentials. Whatever it is, let's get it moving.</p>
+      </aside>
+      <section class="glass shipment-card" aria-labelledby="create-title">
+        <div class="panel-heading"><div><h2 id="create-title">Create Shipment</h2><p>A few details. And you're on your way.</p></div><div class="heading-icon"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg></div></div>
+        <form id="shipment-form">
+          <div class="form-people">
+            <fieldset class="person-fields"><legend>Where it's coming from</legend>
+              <label class="field">Sender name<input name="sender_name" autocomplete="section-sender name" placeholder="Full name" required minlength="2" maxlength="100"></label>
+              <label class="field">Phone number<input name="sender_phone" type="tel" autocomplete="section-sender tel" placeholder="+971 50 123 4567" required pattern="\+?[0-9 ]{7,20}" maxlength="20"></label>
+              <label class="field">Pickup address<input name="origin_address" autocomplete="section-sender street-address" placeholder="Building, street, area" required maxlength="255"></label>
+              <label class="field">Origin region<input name="origin_region" autocomplete="section-sender address-level1" placeholder="e.g. Dubai" required maxlength="100"></label>
+            </fieldset>
+            <fieldset class="person-fields receiver"><legend>Where it's going</legend>
+              <label class="field">Receiver name<input name="receiver_name" autocomplete="section-receiver name" placeholder="Full name" required minlength="2" maxlength="100"></label>
+              <label class="field">Phone number<input name="receiver_phone" type="tel" autocomplete="section-receiver tel" placeholder="+971 50 987 6543" required pattern="\+?[0-9 ]{7,20}" maxlength="20"></label>
+              <label class="field">Delivery address<input name="dest_address" autocomplete="section-receiver street-address" placeholder="Building, street, area" required maxlength="255"></label>
+              <label class="field">Destination region<input name="dest_region" autocomplete="section-receiver address-level1" placeholder="e.g. Abu Dhabi" required maxlength="100"></label>
+            </fieldset>
+          </div>
+          <div class="parcel-fields">
+            <label class="field">Parcel weight<span class="weight-wrap"><input name="weight" aria-label="Parcel weight in kilograms" type="number" inputmode="decimal" placeholder="0.000" min="0.001" max="1000" step="0.001" required><span aria-hidden="true">kg</span></span></label>
+            <fieldset class="service-field"><legend>Choose your service</legend><div class="service-options"><label class="service-option"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg><span><strong>Standard</strong><small>The everyday choice</small></span><input type="radio" name="shipment_type" value="STANDARD" checked required></label><label class="service-option express"><svg class="icon" aria-hidden="true"><use href="#icon-bolt"/></svg><span><strong>Express</strong><small>A little more urgency</small></span><input type="radio" name="shipment_type" value="EXPRESS" required></label></div></fieldset>
+          </div>
+          <div class="form-footer"><p class="price-note"><strong>No guesswork.</strong> Your final shipping cost is calculated when you create your shipment.</p><button class="primary-button" id="create-shipment" type="submit"><span id="create-button-label">Create shipment</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button></div>
+        </form><p id="shipment-message" class="notice" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="glass shipments-card" aria-labelledby="my-shipments-title">
+      <div class="panel-heading"><div><h2 id="my-shipments-title">My Shipments <span id="shipment-count" class="count-badge">0 shipments</span></h2><p>Every parcel has a story. Here's where yours is at.</p></div><button id="refresh-shipments" class="secondary-button" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><span id="refresh-label">Refresh</span></button></div>
+      <p id="shipments-message" class="notice" role="status" aria-live="polite"></p>
+      <div class="table-wrap" id="shipments-table" hidden tabindex="0" role="region" aria-label="Shipment history; scroll horizontally on smaller screens"><table aria-labelledby="my-shipments-title"><thead><tr><th scope="col">Tracking ID</th><th scope="col">Route</th><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Cost</th></tr></thead><tbody id="shipments-body"></tbody></table></div>
+      <div id="shipments-empty" class="empty-state"><div class="empty-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg></div><div><h3 id="empty-title">Your next journey starts here.</h3><p id="empty-copy">Sign in to see your shipments, all in one place.</p></div></div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span><span class="footer-brand">MOVEXA</span> Made for your next move.</span><a href="#top">Back to top<svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#icon-arrow"/></svg></a></footer>
+  <script>
+    const API_BASE_URL = "http://127.0.0.1:8000";
+    const TOKEN_KEY = "token";
+    const form = document.getElementById("shipment-form");
+    const loginForm = document.getElementById("login-form");
+    const loginButton = document.getElementById("login-button");
+    const loginButtonLabel = document.getElementById("login-button-label");
+    const loginMessage = document.getElementById("login-message");
+    const passwordInput = document.getElementById("login-password");
+    const passwordToggle = document.getElementById("toggle-password");
+    const logoutButton = document.getElementById("logout-button");
+    const createButton = document.getElementById("create-shipment");
+    const createButtonLabel = document.getElementById("create-button-label");
+    const refreshButton = document.getElementById("refresh-shipments");
+    const refreshLabel = document.getElementById("refresh-label");
+    const shipmentMessage = document.getElementById("shipment-message");
+    const shipmentsMessage = document.getElementById("shipments-message");
+    const shipmentsBody = document.getElementById("shipments-body");
+    let listRequestId = 0;
+    let authRevision = 0;
+    let apiRequestId = 0;
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY)?.trim() || localStorage.getItem("access_token")?.trim() || "";
+    }
+    function showMessage(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+    }
+    function updateAuthUI() {
+      const signedIn = Boolean(getToken());
+      document.body.classList.toggle("is-authenticated", signedIn);
+      loginForm.hidden = signedIn;
+      document.getElementById("account-session").hidden = !signedIn;
+      document.getElementById("session-label").textContent = signedIn ? "Signed in" : "Not signed in";
+      document.getElementById("account-link").textContent = signedIn ? "Your account" : "Sign in";
+      document.getElementById("account-title").textContent = signedIn ? "All set to ship." : "Welcome back.";
+      document.getElementById("account-copy").textContent = signedIn ? "You're connected. Your next delivery is just a few details away." : "Sign in to send your next shipment and pick up where you left off.";
+    }
+    function setEmptyState(title, copy) {
+      document.getElementById("empty-title").textContent = title;
+      document.getElementById("empty-copy").textContent = copy;
+    }
+    function clearSession(message = "") {
+      authRevision++;
+      listRequestId++;
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem("access_token");
+      renderShipments([]);
+      updateAuthUI();
+      showMessage(loginMessage, message);
+      showMessage(shipmentMessage, "");
+      showMessage(shipmentsMessage, "");
+      setEmptyState("Your next journey starts here.", "Sign in to see your shipments, all in one place.");
+      refreshButton.disabled = false;
+      refreshLabel.textContent = "Refresh";
+    }
+    function promptLogin() {
+      alert("Please login first");
+      document.getElementById("login-card").scrollIntoView({ block: "center" });
+      document.getElementById("login-email").focus({ preventScroll: true });
+    }
+    function errorMessage(data, status) {
+      if (typeof data?.detail === "string") return data.detail;
+      if (Array.isArray(data?.detail)) return data.detail.map(error => `${(error.loc || []).slice(1).join(".")}: ${error.msg}`).join("; ");
+      return `Request failed (${status}). Please try again.`;
+    }
+    // Sanitize copies for diagnostics; the actual request and response stay intact.
+    function redactApiLog(value, secrets = []) {
+      if (typeof value === "string") {
+        let safe = value.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED]");
+        for (const secret of secrets) safe = safe.split(secret).join("[REDACTED]");
+        return safe;
+      }
+      if (Array.isArray(value)) return value.map(item => redactApiLog(item, secrets));
+      if (value === null || typeof value !== "object") return value;
+      const sensitive = key => /^(password|authorization|access[-_]?token|refresh[-_]?token|token|jwt)$/i.test(key);
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+        // FastAPI validation errors can echo a rejected credential under "input".
+        const credentialInput = key === "input" && Array.isArray(value.loc) && value.loc.some(part => sensitive(String(part)));
+        if (sensitive(key) || credentialInput) {
+          return [key, key.toLowerCase() === "authorization" && typeof item === "string" && item.startsWith("Bearer ") ? "Bearer [REDACTED]" : "[REDACTED]"];
+        }
+        return [key, redactApiLog(item, secrets)];
+      }));
+    }
+    function logApi(event, details, secrets = []) {
+      // A JSON snapshot prints useful values in DevTools and Playwright's console.
+      console.log(`[Movexa API] ${event} ${JSON.stringify(redactApiLog(details, secrets))}`);
+    }
+    // Also handles login without a bearer token and logout with a 204 response.
+    async function shipmentRequest(path, token = "", options = {}) {
+      const url = `${API_BASE_URL}${path}`;
+      const request = { ...options, headers: { "Accept": "application/json", ...options.headers, ...(token ? { "Authorization": `Bearer ${token}` } : {}) } };
+      const requestId = ++apiRequestId;
+      const method = request.method || "GET";
+      let payload = null;
+      if (request.body) {
+        try { payload = JSON.parse(request.body); }
+        catch { payload = "[Non-JSON body omitted]"; }
+      }
+      const secrets = [token, payload?.password].filter(secret => typeof secret === "string" && secret.length);
+      logApi("request", { request_id: requestId, method, url, headers: request.headers, payload }, secrets);
+      let response;
+      try {
+        response = await fetch(url, request);
+      } catch {
+        logApi("network-error", { request_id: requestId, method, url, message: "Fetch failed before an HTTP response was available. Check the backend and CORS." });
+        throw new Error("Cannot reach Movexa. Check your connection and that the backend is running.");
+      }
+      const data = response.status === 204 ? null : await response.json().catch(() => null);
+      logApi("response", { request_id: requestId, method, url, status: response.status, ok: response.ok, body: data }, secrets);
+      if (response.status === 401 && token) {
+        const message = "Your session has expired or is invalid. Please login again.";
+        // A stale response must not sign out a newly connected account.
+        if (getToken() === token) clearSession(message);
+        throw new Error(message);
+      }
+      if (!response.ok) throw new Error(errorMessage(data, response.status));
+      if (data === null && response.status !== 204) throw new Error("Movexa returned an invalid response. Please try again.");
+      return data;
+    }
+    async function handleLogin(event) {
+      event.preventDefault();
+      if (loginButton.disabled || !loginForm.reportValidity()) return;
+      const revision = authRevision;
+      loginButton.disabled = true;
+      loginButtonLabel.textContent = "Signing in...";
+      showMessage(loginMessage, "");
+      try {
+        const credentials = new FormData(loginForm);
+        const result = await shipmentRequest("/api/auth/login", "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: credentials.get("email").trim(), password: credentials.get("password") }) });
+        if (revision !== authRevision) return;
+        if (typeof result.access_token !== "string" || !result.access_token.trim()) throw new Error("Sign-in did not return a valid access token. Please try again.");
+        if (result.role && result.role !== "CUSTOMER") throw new Error("Please sign in with a customer account to create shipments.");
+        localStorage.setItem(TOKEN_KEY, result.access_token.trim());
+        localStorage.removeItem("access_token");
+        authRevision++;
+        loginForm.reset();
+        passwordInput.type = "password";
+        passwordToggle.setAttribute("aria-label", "Show password");
+        passwordToggle.setAttribute("aria-pressed", "false");
+        updateAuthUI();
+        showMessage(loginMessage, "You're signed in. Let's get it moving.");
+        await loadMyShipments();
+      } catch (error) {
+        if (revision === authRevision) showMessage(loginMessage, error.message, true);
+      } finally {
+        loginButton.disabled = false;
+        loginButtonLabel.textContent = "Sign in";
+      }
+    }
+    async function handleLogout() {
+      const token = getToken();
+      clearSession("Signed out on this device.");
+      if (!token) return;
+      try { await shipmentRequest("/api/auth/logout", token, { method: "POST" }); }
+      catch { /* Local sign-out still succeeds when the backend is unavailable. */ }
+    }
+    function renderShipments(shipments) {
+      shipmentsBody.replaceChildren();
+      document.getElementById("shipments-table").hidden = !shipments.length;
+      document.getElementById("shipments-empty").hidden = Boolean(shipments.length);
+      document.getElementById("shipment-count").textContent = `${shipments.length} shipment${shipments.length === 1 ? "" : "s"}`;
+      const statuses = { CREATED: ["Created", "created"], PICKED_UP: ["Picked up", "picked-up"], IN_TRANSIT: ["In transit", "in-transit"], DELIVERED: ["Delivered", "delivered"], CANCELLED: ["Cancelled", "cancelled"] };
+      for (const shipment of shipments) {
+        const row = document.createElement("tr");
+        const tracking = document.createElement("td");
+        const code = document.createElement("span");
+        code.className = "tracking-code";
+        code.textContent = shipment.tracking_id;
+        tracking.appendChild(code);
+        const route = document.createElement("td");
+        route.className = "route-cell";
+        route.textContent = shipment.origin_region;
+        const arrow = document.createElement("span");
+        arrow.textContent = "→";
+        route.appendChild(arrow);
+        route.appendChild(document.createTextNode(shipment.destination_region));
+        const service = document.createElement("td");
+        service.className = shipment.shipment_type === "EXPRESS" ? "service-tag express" : "service-tag";
+        service.textContent = shipment.shipment_type === "EXPRESS" ? "Express" : "Standard";
+        const status = document.createElement("td");
+        const pill = document.createElement("span");
+        const [statusLabel, statusClass] = statuses[shipment.current_status] || [shipment.current_status, ""];
+        pill.className = `status-pill ${statusClass}`;
+        pill.textContent = statusLabel;
+        status.appendChild(pill);
+        const cost = document.createElement("td");
+        cost.className = "money";
+        cost.textContent = `${shipment.currency} ${shipment.cost}`;
+        // All values from the API are text, never HTML.
+        row.append(tracking, route, service, status, cost);
+        shipmentsBody.appendChild(row);
+      }
+    }
+    async function loadMyShipments(notifyIfLoggedOut = false) {
+      const requestId = ++listRequestId;
+      const token = getToken();
+      renderShipments([]);
+      if (!token) {
+        refreshButton.disabled = false;
+        refreshLabel.textContent = "Refresh";
+        showMessage(shipmentsMessage, "");
+        setEmptyState("Your next journey starts here.", "Sign in to see your shipments, all in one place.");
+        if (notifyIfLoggedOut) promptLogin();
+        return;
+      }
+      refreshButton.disabled = true;
+      refreshLabel.textContent = "Refreshing...";
+      setEmptyState("Finding your shipments...", "Bringing your latest deliveries into view.");
+      showMessage(shipmentsMessage, "");
+      try {
+        const shipments = [];
+        const limit = 100;
+        for (let offset = 0; ; offset += limit) {
+          const page = await shipmentRequest(`/api/shipments/my-shipments?offset=${offset}&limit=${limit}`, token);
+          if (requestId !== listRequestId || getToken() !== token) return;
+          if (!Array.isArray(page)) throw new Error("Movexa returned an invalid shipment list.");
+          shipments.push(...page);
+          if (page.length < limit) break;
+        }
+        renderShipments(shipments);
+        setEmptyState("Big journeys start with a first parcel.", "Create your first shipment and follow its progress here.");
+      } catch (error) {
+        if (requestId === listRequestId && getToken() === token) {
+          setEmptyState("We couldn't load your shipments.", "Try refreshing in a moment.");
+          showMessage(shipmentsMessage, error.message, true);
+        }
+      } finally {
+        if (requestId === listRequestId) { refreshButton.disabled = false; refreshLabel.textContent = "Refresh"; }
+      }
+    }
+    async function handleShipmentSubmit(event) {
+      event.preventDefault();
+      if (createButton.disabled) return;
+      const token = getToken();
+      if (!token) { showMessage(shipmentMessage, "Please login first", true); promptLogin(); return; }
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form));
+      for (const key of Object.keys(data)) data[key] = data[key].trim();
+      // The UI uses dest_region; the backend calls it destination_region.
+      data.destination_region = data.dest_region;
+      delete data.dest_region;
+      // Keep the weight as a decimal string to preserve entered precision.
+      createButton.disabled = true;
+      createButtonLabel.textContent = "Creating...";
+      showMessage(shipmentMessage, "Creating your shipment...");
+      try {
+        const shipment = await shipmentRequest("/api/shipments", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        if (getToken() !== token) return;
+        const message = `Shipment created! Tracking ID: ${shipment.tracking_id}\nCost: ${shipment.currency} ${shipment.cost}`;
+        showMessage(shipmentMessage, message);
+        alert(message);
+        form.reset();
+        // A list refresh failure stays in the history panel after successful creation.
+        await loadMyShipments();
+      } catch (error) {
+        if (getToken() === token || !getToken()) { showMessage(shipmentMessage, error.message, true); alert(error.message); }
+      } finally {
+        createButton.disabled = false;
+        createButtonLabel.textContent = "Create shipment";
+      }
+    }
+    loginForm.addEventListener("submit", handleLogin);
+    logoutButton.addEventListener("click", handleLogout);
+    passwordToggle.addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      passwordToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      passwordToggle.setAttribute("aria-pressed", String(show));
+    });
+    form.addEventListener("submit", handleShipmentSubmit);
+    refreshButton.addEventListener("click", () => loadMyShipments(true));
+    window.addEventListener("storage", event => {
+      if (event.key === null || event.key === TOKEN_KEY || event.key === "access_token") {
+        authRevision++;
+        showMessage(loginMessage, "");
+        showMessage(shipmentMessage, "");
+        updateAuthUI();
+        loadMyShipments();
+      }
+    });
+    updateAuthUI();
+    loadMyShipments();
+  </script>
+</body>
+</html>

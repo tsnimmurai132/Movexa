@@ -29,7 +29,7 @@ class Settings(BaseSettings):
         ),
         gt=0,
     )
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     super_admin_email: str | None = None
     super_admin_password: str | None = None

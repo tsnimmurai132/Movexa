@@ -4,6 +4,8 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.errors import AppError
+from app.modules.payments.router import router as mock_payment_router
+from app.modules.shipments.router import router as shipment_router
 from app.modules.users.router import (
     admin_router,
     auth_router,
@@ -13,8 +15,8 @@ from app.modules.users.router import (
 
 app = FastAPI(
     title="Movexa API",
-    version="0.1.0",
-    description="Sprint 1: user management",
+    version="0.2.0",
+    description="User management, customer shipments, and mock payments",
 )
 
 app.add_middleware(
@@ -50,3 +52,5 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(admin_router)
 app.include_router(super_admin_router)
+app.include_router(shipment_router)
+app.include_router(mock_payment_router)
