@@ -51,6 +51,40 @@ class ShipmentRepository:
             query = query.with_for_update()
         return self.db.scalar(query)
 
+    def find_by_id(
+        self, shipment_id: int, *, for_update: bool = False
+    ) -> Shipment | None:
+        query = (
+            select(Shipment)
+            .where(Shipment.shipment_id == shipment_id)
+            .options(selectinload(Shipment.status_logs))
+            .execution_options(populate_existing=True)
+        )
+        if for_update:
+            query = query.with_for_update()
+        return self.db.scalar(query)
+
+    def find_by_tracking_id(self, tracking_id: str) -> Shipment | None:
+        return self.db.scalar(
+            select(Shipment)
+            .where(Shipment.tracking_id == tracking_id)
+            .execution_options(populate_existing=True)
+        )
+
+    def list_by_branch(
+        self, branch_id: int, *, offset: int = 0, limit: int = 100
+    ) -> list[Shipment]:
+        return list(
+            self.db.scalars(
+                select(Shipment)
+                .where(Shipment.current_branch_id == branch_id)
+                .order_by(Shipment.created_at.desc(), Shipment.shipment_id.desc())
+                .offset(offset)
+                .limit(limit)
+                .options(selectinload(Shipment.status_logs))
+            )
+        )
+
     def list_owned(
         self, customer_id: int, *, offset: int = 0, limit: int = 100
     ) -> list[Shipment]:
@@ -92,3 +126,12 @@ class StatusLogRepository:
         self.db.add(event)
         self.db.flush()
         return event
+
+    def list_by_shipment(self, shipment_id: int) -> list[StatusLog]:
+        return list(
+            self.db.scalars(
+                select(StatusLog)
+                .where(StatusLog.shipment_id == shipment_id)
+                .order_by(StatusLog.changed_at, StatusLog.log_id)
+            )
+        )

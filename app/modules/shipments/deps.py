@@ -6,6 +6,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.modules.branches.repository import BranchRepository
 from app.modules.shipments.pricing import PricingService
 from app.modules.shipments.repository import ShipmentRepository, StatusLogRepository
 from app.modules.shipments.service import ShipmentService
@@ -29,4 +30,5 @@ def get_shipment_service(
         StatusLogRepository(db),
         pricing,
         TrackingIdGenerator(),
+        BranchRepository(db),
     )

@@ -4,8 +4,10 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.errors import AppError
+from app.modules.branches.router import router as branch_router
 from app.modules.payments.router import router as mock_payment_router
 from app.modules.shipments.router import router as shipment_router
+from app.modules.tracking.router import router as tracking_router
 from app.modules.users.router import (
     admin_router,
     auth_router,
@@ -15,8 +17,8 @@ from app.modules.users.router import (
 
 app = FastAPI(
     title="Movexa API",
-    version="0.2.0",
-    description="User management, customer shipments, and mock payments",
+    version="0.3.0",
+    description="Users, shipments, payments, public tracking, and branch operations",
 )
 
 app.add_middleware(
@@ -54,3 +56,8 @@ app.include_router(admin_router)
 app.include_router(super_admin_router)
 app.include_router(shipment_router)
 app.include_router(mock_payment_router)
+app.include_router(tracking_router)
+app.include_router(branch_router)
+# Retain the application's /api convention alongside the Sprint 3 contract paths.
+app.include_router(tracking_router, prefix="/api", include_in_schema=False)
+app.include_router(branch_router, prefix="/api", include_in_schema=False)

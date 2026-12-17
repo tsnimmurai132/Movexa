@@ -14,11 +14,11 @@
     body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font: 14px/1.6 "Segoe UI", Arial, sans-serif; }
     body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(ellipse at 8% 24%, #12343970, transparent 43%), radial-gradient(ellipse at 93% 12%, #3e294f60, transparent 38%), linear-gradient(140deg, #080e19, #101324 60%, #090d18); }
     body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .17; background-image: radial-gradient(#adc3e3 .5px, transparent .5px); background-size: 32px 32px; mask-image: linear-gradient(#000, transparent 65%); }
-    button, input { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     button:disabled { cursor: wait; opacity: .65; }
     a { color: inherit; text-decoration: none; }
-    button, a, input { outline-offset: 5px; -webkit-tap-highlight-color: transparent; }
+    button, a, input, select, textarea { outline-offset: 5px; -webkit-tap-highlight-color: transparent; }
     :focus-visible { outline: 2px solid var(--cyan); }
     [hidden] { display: none !important; }
     h1, h2, h3, p { margin: 0; }
@@ -247,6 +247,49 @@
       .empty-symbol { width: 45px; height: 45px; border-radius: 13px; }
       .site-footer { flex-wrap: wrap; padding: 23px 4px; font-size: 9px; }
     }
+    .tracking-card, .dashboard { margin-top: 24px; padding: 27px 29px; min-width: 0; }
+    .tracking-form { display: flex; align-items: end; gap: 12px; margin-top: 22px; }
+    .tracking-form .field { flex: 1; }
+    .tracking-result { margin-top: 22px; }
+    .tracking-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .timeline { list-style: none; padding: 0 0 0 10px; margin: 24px 0 0; }
+    .timeline li { position: relative; border-left: 1px solid #6bf3ec38; padding: 0 0 23px 24px; overflow-wrap: anywhere; }
+    .timeline li:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .timeline li::before { content: ""; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; border: 1px solid var(--cyan); border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 4px #6bf3ec09; }
+    .timeline h3 { font-size: 13px; font-weight: 500; }
+    .timeline time, .timeline p { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; white-space: pre-wrap; }
+    .dashboard .panel-heading { flex-wrap: wrap; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+    .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .manager-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .operation-card { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #080f1b40; min-width: 0; }
+    .operation-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 7px; }
+    .operation-card > p, .dashboard-note { font-size: 11px; color: var(--muted); margin: 7px 0 17px; }
+    .operation-form, .register-form { display: grid; gap: 14px; }
+    .field select, .field textarea { width: 100%; min-width: 0; border: 1px solid #9eafd525; border-radius: 9px; background: #080f1b; color: var(--text); padding: 10px 12px; font-size: 12px; }
+    .field select { min-height: 43px; }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field select:focus, .field textarea:focus { outline: none; border-color: #6bf3ec90; box-shadow: 0 0 0 3px #6bf3ec0c; }
+    .dashboard .table-wrap { margin-top: 22px; }
+    .dashboard .empty-state { margin-top: 22px; padding-bottom: 15px; }
+    .auth-switch { width: 100%; margin-top: 14px; }
+    .role-label { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .staff-session .workspace { grid-template-columns: 1fr; }
+    .staff-session .workspace > aside { max-width: 100%; }
+    .nav-links { flex-wrap: wrap; justify-content: center; }
+    .workspace > *, .shell > section { min-width: 0; }
+    .status-pill.received-at-branch, .status-pill.out-for-delivery { background: #ffab750c; color: var(--orange); }
+    .status-pill.returned { background: #ffaaa80b; color: var(--red); }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: min(390px, calc(100% - 32px)); padding: 16px 18px; border: 1px solid #6bf3ec60; border-radius: 13px; background: #142a30f5; color: #c5fff3; box-shadow: 0 12px 45px #0007; font-size: 12px; overflow-wrap: anywhere; }
+    .toast.error { background: #301f2af5; color: var(--red); border-color: #ffaaa850; }
+    @media (max-width: 1000px) { .dashboard-grid { grid-template-columns: 1fr; } .admin-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) {
+      .tracking-card, .dashboard { padding: 22px; margin-top: 19px; }
+      .tracking-form { flex-direction: column; align-items: stretch; }
+      .admin-grid { grid-template-columns: 1fr; }
+      .field select, .field textarea { font-size: 16px; }
+      .toast { right: 16px; bottom: 16px; }
+    }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -264,7 +307,7 @@
   </svg>
   <header class="site-header shell">
     <a class="brand" href="#top" aria-label="Movexa home"><svg class="brand-mark" viewBox="0 0 48 40" fill="none" aria-hidden="true"><path d="M2 29 15 9h8L10 29H2Zm15 0L30 9h8L25 29h-8Z" fill="currentColor"/><path d="m29 29 13-20h4L33 29h-4Z" fill="currentColor" opacity=".4"/></svg><span><span class="brand-name">MOVEXA</span><span class="brand-caption">DELIVERY IN MOTION</span></span></a>
-    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link active" href="#create-title">Create shipment</a><a class="nav-link" href="#my-shipments-title">My shipments</a><a class="nav-link" id="account-link" href="#login-card">Sign in</a></nav>
+    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link active" href="#create-title" id="create-link">Create shipment</a><a class="nav-link" href="#tracking-title">Track</a><a class="nav-link" href="#my-shipments-title" id="shipments-link">My shipments</a><a class="nav-link" href="#manager-dashboard" id="manager-link" hidden>Branch dashboard</a><a class="nav-link" href="#admin-dashboard" id="admin-link" hidden>Admin dashboard</a><a class="nav-link" id="account-link" href="#login-card">Sign in</a></nav>
     <div class="session-badge" role="status"><span class="session-dot" aria-hidden="true"></span><span id="session-label">Not signed in</span></div>
   </header>
   <main class="shell">
@@ -300,12 +343,22 @@
             <div class="field"><label for="login-password">Password</label><span class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" id="toggle-password" type="button" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg></button></span></div>
             <button class="primary-button" id="login-button" type="submit"><span id="login-button-label">Sign in</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
           </form>
-          <div id="account-session" class="account-session" hidden><div class="connected-label"><span class="session-dot" aria-hidden="true"></span>Account connected</div><button id="logout-button" type="button" class="secondary-button"><svg class="icon" aria-hidden="true"><use href="#icon-logout"/></svg>Sign out</button></div>
-          <p id="login-message" class="notice" role="status" aria-live="polite"></p><div class="account-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg><span>Use your existing Movexa customer account. Your shipments stay with your account.</span></div>
+          <form id="register-form" class="register-form" hidden>
+            <label class="field">Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="100" required></label>
+            <label class="field">Email address<input name="email" type="email" autocomplete="email" required></label>
+            <label class="field">Phone number<input name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 ]{7,20}" maxlength="20" placeholder="+971 50 123 4567" required></label>
+            <label class="field">Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+            <label class="field">Region (optional)<input name="region" autocomplete="address-level1" maxlength="100"></label>
+            <label class="field">Address (optional)<input name="address" autocomplete="street-address" maxlength="255"></label>
+            <button id="register-button" class="primary-button" type="submit">Create account</button>
+          </form>
+          <button id="auth-switch" class="secondary-button auth-switch" type="button" aria-controls="register-form" aria-expanded="false">New here? Create an account</button>
+          <div id="account-session" class="account-session" hidden><div class="connected-label"><span class="session-dot" aria-hidden="true"></span>Account connected</div><p id="account-role" class="role-label"></p><button id="logout-button" type="button" class="secondary-button"><svg class="icon" aria-hidden="true"><use href="#icon-logout"/></svg><span id="logout-label">Sign out</span></button></div>
+          <p id="login-message" class="notice" role="status" aria-live="polite"></p><div class="account-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg><span>Sign in to your Movexa account, or create a customer account to start shipping.</span></div>
         </section>
         <p class="small-note"><strong>A small parcel. A big possibility.</strong>Birthday surprises, new beginnings, everyday essentials. Whatever it is, let's get it moving.</p>
       </aside>
-      <section class="glass shipment-card" aria-labelledby="create-title">
+      <section class="glass shipment-card" id="create-panel" aria-labelledby="create-title">
         <div class="panel-heading"><div><h2 id="create-title">Create Shipment</h2><p>A few details. And you're on your way.</p></div><div class="heading-icon"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg></div></div>
         <form id="shipment-form">
           <div class="form-people">
@@ -330,17 +383,92 @@
         </form><p id="shipment-message" class="notice" role="status" aria-live="polite"></p>
       </section>
     </div>
-    <section class="glass shipments-card" aria-labelledby="my-shipments-title">
+    <section class="glass shipments-card" id="my-shipments-panel" aria-labelledby="my-shipments-title">
       <div class="panel-heading"><div><h2 id="my-shipments-title">My Shipments <span id="shipment-count" class="count-badge">0 shipments</span></h2><p>Every parcel has a story. Here's where yours is at.</p></div><button id="refresh-shipments" class="secondary-button" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><span id="refresh-label">Refresh</span></button></div>
       <p id="shipments-message" class="notice" role="status" aria-live="polite"></p>
       <div class="table-wrap" id="shipments-table" hidden tabindex="0" role="region" aria-label="Shipment history; scroll horizontally on smaller screens"><table aria-labelledby="my-shipments-title"><thead><tr><th scope="col">Tracking ID</th><th scope="col">Route</th><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Cost</th></tr></thead><tbody id="shipments-body"></tbody></table></div>
       <div id="shipments-empty" class="empty-state"><div class="empty-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg></div><div><h3 id="empty-title">Your next journey starts here.</h3><p id="empty-copy">Sign in to see your shipments, all in one place.</p></div></div>
     </section>
+    <section class="glass tracking-card" id="public-tracking" aria-labelledby="tracking-title">
+      <div class="panel-heading"><div><h2 id="tracking-title">Follow every move.</h2><p>Track a parcel anytime. All you need is its tracking ID.</p></div><div class="heading-icon"><svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg></div></div>
+      <form id="tracking-form" class="tracking-form">
+        <label class="field">Tracking ID<input id="tracking-input" name="tracking_id" placeholder="Enter your Movexa tracking ID" maxlength="40" required spellcheck="false" autocapitalize="off"></label>
+        <button id="track-button" class="primary-button" type="submit">Track</button>
+      </form>
+      <p id="tracking-message" class="notice" role="status" aria-live="polite"></p>
+      <div id="tracking-result" class="tracking-result" hidden aria-live="polite">
+        <div class="tracking-summary"><span id="tracked-id" class="tracking-code"></span><span>Current status</span><span id="tracked-status" class="status-pill"></span></div>
+        <ol id="tracking-history" class="timeline" aria-label="Shipment status history"></ol>
+        <p id="tracking-history-empty" class="dashboard-note" hidden>No history has been recorded yet.</p>
+      </div>
+    </section>
+    <section class="glass dashboard" id="manager-dashboard" aria-labelledby="manager-title" hidden>
+      <div class="panel-heading"><div><h2 id="manager-title">Branch Manager Dashboard</h2><p id="manager-branch">Resolving your branch...</p></div><button id="refresh-parcels" class="secondary-button" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><span id="refresh-parcels-label">Refresh parcels</span></button></div>
+      <p id="parcels-message" class="notice" role="status" aria-live="polite"></p>
+      <div id="parcels-table" class="table-wrap" hidden tabindex="0" role="region" aria-label="Branch parcels; scroll horizontally on smaller screens"><table aria-labelledby="manager-title"><thead><tr><th scope="col">ID</th><th scope="col">Tracking ID</th><th scope="col">Status</th><th scope="col">Route / regions</th><th scope="col">Branch ID</th><th scope="col">Driver ID</th></tr></thead><tbody id="parcels-body"></tbody></table></div>
+      <div id="parcels-empty" class="empty-state"><p id="parcels-empty-copy" class="dashboard-note">Your branch parcels will appear here.</p></div>
+      <div class="dashboard-grid manager-grid">
+        <div class="operation-card"><h3>Assign an unassigned shipment</h3><p>Receive a shipment with no branch into your own branch. Enter its shipment ID.</p>
+          <form id="assign-shipment-form" class="operation-form">
+            <label class="field">Shipment ID<input name="shipment_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <button id="assign-shipment-button" class="primary-button" type="submit">Assign to my branch</button>
+          </form><p id="assign-shipment-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+        <div class="operation-card"><h3>Update shipment status</h3><p>Keep the next step in every journey clear.</p>
+          <form id="status-form" class="operation-form">
+            <label class="field">Shipment ID<input name="shipment_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field">New status<select name="new_status" required><option value="">Choose a status</option><option value="CREATED">Created</option><option value="PICKED_UP">Picked up</option><option value="IN_TRANSIT">In transit</option><option value="RECEIVED_AT_BRANCH">Received at branch</option><option value="OUT_FOR_DELIVERY">Out for delivery</option><option value="DELIVERED">Delivered</option><option value="RETURNED">Returned</option><option value="CANCELLED">Cancelled</option></select></label>
+            <label class="field">Note (optional)<textarea name="note" maxlength="1000" rows="3" placeholder="Add a useful update"></textarea></label>
+            <button id="status-button" class="primary-button" type="submit">Update status</button>
+          </form><p id="status-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+        <div class="operation-card"><h3>Transfer to a branch</h3><p>Move a parcel to its next branch.</p>
+          <form id="transfer-form" class="operation-form">
+            <label class="field">Shipment ID<input name="shipment_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field">Destination branch ID<input name="to_branch_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <button id="transfer-button" class="primary-button" type="submit">Transfer shipment</button>
+          </form><p id="transfer-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+        <div class="operation-card"><h3>Assign a driver</h3><p>Connect a parcel with a driver from your branch.</p>
+          <form id="assign-driver-form" class="operation-form">
+            <label class="field">Shipment ID<input name="shipment_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field">Driver ID<input name="driver_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <button id="assign-driver-button" class="primary-button" type="submit">Assign driver</button>
+          </form><p id="assign-driver-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+    <section class="glass dashboard" id="admin-dashboard" aria-labelledby="admin-title" hidden>
+      <div class="panel-heading"><div><h2 id="admin-title">Admin Dashboard</h2><p>Build and maintain the branches that keep Movexa moving.</p></div></div>
+      <div class="dashboard-grid admin-grid">
+        <div class="operation-card"><h3>Create a branch</h3><p>Add a new stop to the network.</p>
+          <form id="branch-create-form" class="operation-form">
+            <label class="field">Branch name<input name="name" maxlength="100" required></label>
+            <label class="field">Location<input name="location" maxlength="255" required></label>
+            <label class="field">Region<input name="region" maxlength="100" required></label>
+            <button id="branch-create-button" class="primary-button" type="submit">Create branch</button>
+          </form><p id="branch-create-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+        <div class="operation-card"><h3>Update a branch</h3><p>Fill in the fields you want to change.</p>
+          <form id="branch-update-form" class="operation-form">
+            <label class="field">Branch ID<input name="branch_id" type="number" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field">Branch name (optional)<input name="name" maxlength="100"></label>
+            <label class="field">Location (optional)<input name="location" maxlength="255"></label>
+            <label class="field">Region (optional)<input name="region" maxlength="100"></label>
+            <label class="field">Active status<select name="is_active"><option value="">Keep current status</option><option value="true">Active</option><option value="false">Inactive</option></select></label>
+            <button id="branch-update-button" class="primary-button" type="submit">Update branch</button>
+          </form><p id="branch-update-message" class="notice" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
   </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <footer class="site-footer shell"><span><span class="footer-brand">MOVEXA</span> Made for your next move.</span><a href="#top">Back to top<svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#icon-arrow"/></svg></a></footer>
   <script>
     const API_BASE_URL = "http://127.0.0.1:8000";
     const TOKEN_KEY = "token";
+    const USER_KEY = "user";
+    const PROFILE_TOKEN_KEY = "movexa_user_token";
     const form = document.getElementById("shipment-form");
     const loginForm = document.getElementById("login-form");
     const loginButton = document.getElementById("login-button");
@@ -356,9 +484,27 @@
     const shipmentMessage = document.getElementById("shipment-message");
     const shipmentsMessage = document.getElementById("shipments-message");
     const shipmentsBody = document.getElementById("shipments-body");
+    const registerForm = document.getElementById("register-form");
+    const authSwitch = document.getElementById("auth-switch");
+    const parcelsMessage = document.getElementById("parcels-message");
+    const trackingMessage = document.getElementById("tracking-message");
+    const loadingOwners = new WeakMap();
+    const statuses = {
+      CREATED: ["Created", "created"], PICKED_UP: ["Picked up", "picked-up"],
+      IN_TRANSIT: ["In transit", "in-transit"], RECEIVED_AT_BRANCH: ["Received at branch", "received-at-branch"],
+      OUT_FOR_DELIVERY: ["Out for delivery", "out-for-delivery"], DELIVERED: ["Delivered", "delivered"],
+      RETURNED: ["Returned", "returned"], CANCELLED: ["Cancelled", "cancelled"]
+    };
     let listRequestId = 0;
     let authRevision = 0;
     let apiRequestId = 0;
+    let parcelRequestId = 0;
+    let trackingRequestId = 0;
+    let currentUser = null;
+    let currentUserToken = "";
+    let profileRequest = null;
+    let registrationOpen = false;
+    let toastTimer;
 
     function getToken() {
       return localStorage.getItem(TOKEN_KEY)?.trim() || localStorage.getItem("access_token")?.trim() || "";
@@ -367,15 +513,117 @@
       element.textContent = message;
       element.classList.toggle("error", isError);
     }
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      showMessage(toast, message, isError);
+      toast.hidden = false;
+      if (typeof window.clearTimeout === "function") window.clearTimeout(toastTimer);
+      if (typeof window.setTimeout === "function") toastTimer = window.setTimeout(() => { toast.hidden = true; }, 7000);
+    }
+    // Keep icons intact by passing their separate label element when present.
+    function startLoading(button, label = button) {
+      const previous = loadingOwners.get(button);
+      const originalText = previous ? previous.originalText : label.textContent;
+      const originalDisabled = previous ? previous.originalDisabled : button.disabled;
+      const owner = { originalText, originalDisabled };
+      loadingOwners.set(button, owner);
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      label.textContent = "Loading...";
+      return () => {
+        if (loadingOwners.get(button) !== owner) return;
+        label.textContent = originalText;
+        button.disabled = originalDisabled;
+        button.setAttribute("aria-busy", "false");
+        loadingOwners.delete(button);
+      };
+    }
+    function decodeToken(token) {
+      try {
+        const segment = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const bytes = atob(segment.padEnd(Math.ceil(segment.length / 4) * 4, "="));
+        const claims = JSON.parse(decodeURIComponent(Array.from(bytes, char => `%${char.charCodeAt(0).toString(16).padStart(2, "0")}`).join("")));
+        return claims && typeof claims === "object" && !Array.isArray(claims) ? claims : {};
+      } catch { return {}; }
+    }
+    function positiveId(value, label) {
+      const text = String(value ?? "").trim();
+      const number = Number(text);
+      if (!/^[0-9]+$/.test(text) || !Number.isSafeInteger(number) || number < 1) throw new Error(`${label} must be a positive whole number.`);
+      return number;
+    }
+    function branchId() {
+      try { return positiveId(currentUser?.branch_id, "Branch ID"); }
+      catch { return null; }
+    }
+    function hydrateUser() {
+      const token = getToken();
+      if (currentUserToken === token) return;
+      currentUserToken = token;
+      currentUser = null;
+      if (!token) return;
+      const claims = decodeToken(token);
+      let cached = null;
+      try {
+        const value = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+          const sameToken = localStorage.getItem(PROFILE_TOKEN_KEY) === token;
+          const sameSubject = claims.sub != null && String(value.user_id) === String(claims.sub) && value.role === claims.role;
+          if (sameToken || sameSubject) cached = value;
+        }
+      } catch { /* Invalid cached JSON is resolved through the profile endpoint. */ }
+      currentUser = { ...claims, ...cached };
+    }
+    function getRole() {
+      hydrateUser();
+      return typeof currentUser?.role === "string" ? currentUser.role : "";
+    }
+    function cacheUser(user, token) {
+      currentUser = user;
+      currentUserToken = token;
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      localStorage.setItem(PROFILE_TOKEN_KEY, token);
+    }
+    function isCurrentSession(token, revision) {
+      return getToken() === token && authRevision === revision;
+    }
+    async function resolveCurrentUser(token, revision) {
+      hydrateUser();
+      if (getRole() && (getRole() !== "BRANCH_MANAGER" || branchId())) return currentUser;
+      if (profileRequest?.token === token && profileRequest.revision === revision) return profileRequest.promise;
+      const pending = { token, revision };
+      pending.promise = (async () => {
+        const user = await shipmentRequest("/api/users/me", token);
+        if (!isCurrentSession(token, revision)) return null;
+        if (!user || typeof user.role !== "string") throw new Error("Movexa returned an invalid user profile. Please sign in again.");
+        cacheUser(user, token);
+        updateAuthUI();
+        return user;
+      })();
+      profileRequest = pending;
+      try { return await pending.promise; }
+      finally { if (profileRequest === pending) profileRequest = null; }
+    }
     function updateAuthUI() {
       const signedIn = Boolean(getToken());
+      const role = getRole();
       document.body.classList.toggle("is-authenticated", signedIn);
-      loginForm.hidden = signedIn;
+      document.body.classList.toggle("staff-session", signedIn && role !== "CUSTOMER");
+      loginForm.hidden = signedIn || registrationOpen;
+      registerForm.hidden = signedIn || !registrationOpen;
+      authSwitch.hidden = signedIn;
+      authSwitch.textContent = registrationOpen ? "Already have an account? Sign in" : "New here? Create an account";
+      authSwitch.setAttribute("aria-expanded", String(registrationOpen));
       document.getElementById("account-session").hidden = !signedIn;
       document.getElementById("session-label").textContent = signedIn ? "Signed in" : "Not signed in";
       document.getElementById("account-link").textContent = signedIn ? "Your account" : "Sign in";
-      document.getElementById("account-title").textContent = signedIn ? "All set to ship." : "Welcome back.";
-      document.getElementById("account-copy").textContent = signedIn ? "You're connected. Your next delivery is just a few details away." : "Sign in to send your next shipment and pick up where you left off.";
+      document.getElementById("account-title").textContent = signedIn ? "You're connected." : registrationOpen ? "Your first move." : "Welcome back.";
+      document.getElementById("account-copy").textContent = signedIn ? "Your account is ready. Keep every delivery in view." : registrationOpen ? "Create your customer account to start sending shipments." : "Sign in to send your next shipment and pick up where you left off.";
+      document.getElementById("account-role").textContent = signedIn ? [currentUser?.full_name, role.replace(/_/g, " ")].filter(Boolean).join(" · ") || "Loading your profile..." : "";
+      for (const id of ["manager-dashboard", "manager-link"]) document.getElementById(id).hidden = !signedIn || role !== "BRANCH_MANAGER";
+      for (const id of ["admin-dashboard", "admin-link"]) document.getElementById(id).hidden = !signedIn || role !== "ADMIN";
+      for (const id of ["create-panel", "my-shipments-panel", "create-link", "shipments-link"]) document.getElementById(id).hidden = signedIn && role !== "CUSTOMER";
+      document.getElementById("manager-branch").textContent = role === "BRANCH_MANAGER" && branchId() ? `Your branch · ID ${branchId()}` : "Resolving your branch...";
     }
     function setEmptyState(title, copy) {
       document.getElementById("empty-title").textContent = title;
@@ -384,19 +632,27 @@
     function clearSession(message = "") {
       authRevision++;
       listRequestId++;
+      parcelRequestId++;
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem("access_token");
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(PROFILE_TOKEN_KEY);
+      currentUser = null;
+      currentUserToken = "";
+      profileRequest = null;
+      registrationOpen = false;
       renderShipments([]);
+      clearDashboardState();
       updateAuthUI();
       showMessage(loginMessage, message);
       showMessage(shipmentMessage, "");
       showMessage(shipmentsMessage, "");
       setEmptyState("Your next journey starts here.", "Sign in to see your shipments, all in one place.");
-      refreshButton.disabled = false;
-      refreshLabel.textContent = "Refresh";
     }
     function promptLogin() {
       alert("Please login first");
+      registrationOpen = false;
+      updateAuthUI();
       document.getElementById("login-card").scrollIntoView({ block: "center" });
       document.getElementById("login-email").focus({ preventScroll: true });
     }
@@ -456,7 +712,11 @@
         if (getToken() === token) clearSession(message);
         throw new Error(message);
       }
-      if (!response.ok) throw new Error(errorMessage(data, response.status));
+      if (!response.ok) {
+        const error = new Error(errorMessage(data, response.status));
+        error.status = response.status;
+        throw error;
+      }
       if (data === null && response.status !== 204) throw new Error("Movexa returned an invalid response. Please try again.");
       return data;
     }
@@ -464,45 +724,58 @@
       event.preventDefault();
       if (loginButton.disabled || !loginForm.reportValidity()) return;
       const revision = authRevision;
-      loginButton.disabled = true;
-      loginButtonLabel.textContent = "Signing in...";
+      const restoreButton = startLoading(loginButton, loginButtonLabel);
       showMessage(loginMessage, "");
       try {
         const credentials = new FormData(loginForm);
         const result = await shipmentRequest("/api/auth/login", "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: credentials.get("email").trim(), password: credentials.get("password") }) });
         if (revision !== authRevision) return;
         if (typeof result.access_token !== "string" || !result.access_token.trim()) throw new Error("Sign-in did not return a valid access token. Please try again.");
-        if (result.role && result.role !== "CUSTOMER") throw new Error("Please sign in with a customer account to create shipments.");
         localStorage.setItem(TOKEN_KEY, result.access_token.trim());
         localStorage.removeItem("access_token");
         authRevision++;
+        listRequestId++;
+        parcelRequestId++;
+        const claims = decodeToken(getToken());
+        cacheUser({ ...claims, ...(result.user || {}), ...(result.role ? { role: result.role } : {}) }, getToken());
+        renderShipments([]);
+        clearDashboardState();
+        registrationOpen = false;
         loginForm.reset();
         passwordInput.type = "password";
         passwordToggle.setAttribute("aria-label", "Show password");
         passwordToggle.setAttribute("aria-pressed", "false");
         updateAuthUI();
         showMessage(loginMessage, "You're signed in. Let's get it moving.");
-        await loadMyShipments();
+        showToast("Signed in successfully");
+        await initializeSession();
       } catch (error) {
-        if (revision === authRevision) showMessage(loginMessage, error.message, true);
+        if (revision === authRevision) { showMessage(loginMessage, error.message, true); showToast(error.message, true); }
       } finally {
-        loginButton.disabled = false;
-        loginButtonLabel.textContent = "Sign in";
+        restoreButton();
       }
     }
     async function handleLogout() {
+      if (logoutButton.disabled) return;
+      const restoreButton = startLoading(logoutButton, document.getElementById("logout-label"));
       const token = getToken();
       clearSession("Signed out on this device.");
-      if (!token) return;
-      try { await shipmentRequest("/api/auth/logout", token, { method: "POST" }); }
-      catch { /* Local sign-out still succeeds when the backend is unavailable. */ }
+      showToast("Signed out successfully");
+      try {
+        if (token) await shipmentRequest("/api/auth/logout", token, { method: "POST" });
+      } catch (error) {
+        if (!getToken()) {
+          const message = `Signed out on this device. Server sign-out could not be confirmed. ${error.message}`;
+          showMessage(loginMessage, message, true);
+          showToast(message, true);
+        }
+      } finally { restoreButton(); }
     }
     function renderShipments(shipments) {
       shipmentsBody.replaceChildren();
       document.getElementById("shipments-table").hidden = !shipments.length;
       document.getElementById("shipments-empty").hidden = Boolean(shipments.length);
       document.getElementById("shipment-count").textContent = `${shipments.length} shipment${shipments.length === 1 ? "" : "s"}`;
-      const statuses = { CREATED: ["Created", "created"], PICKED_UP: ["Picked up", "picked-up"], IN_TRANSIT: ["In transit", "in-transit"], DELIVERED: ["Delivered", "delivered"], CANCELLED: ["Cancelled", "cancelled"] };
       for (const shipment of shipments) {
         const row = document.createElement("tr");
         const tracking = document.createElement("td");
@@ -538,16 +811,14 @@
       const requestId = ++listRequestId;
       const token = getToken();
       renderShipments([]);
+      if (token && getRole() && getRole() !== "CUSTOMER") return;
       if (!token) {
-        refreshButton.disabled = false;
-        refreshLabel.textContent = "Refresh";
         showMessage(shipmentsMessage, "");
         setEmptyState("Your next journey starts here.", "Sign in to see your shipments, all in one place.");
         if (notifyIfLoggedOut) promptLogin();
         return;
       }
-      refreshButton.disabled = true;
-      refreshLabel.textContent = "Refreshing...";
+      const restoreButton = startLoading(refreshButton, refreshLabel);
       setEmptyState("Finding your shipments...", "Bringing your latest deliveries into view.");
       showMessage(shipmentsMessage, "");
       try {
@@ -562,13 +833,15 @@
         }
         renderShipments(shipments);
         setEmptyState("Big journeys start with a first parcel.", "Create your first shipment and follow its progress here.");
+        if (notifyIfLoggedOut) showToast("Shipments refreshed successfully");
       } catch (error) {
         if (requestId === listRequestId && getToken() === token) {
           setEmptyState("We couldn't load your shipments.", "Try refreshing in a moment.");
           showMessage(shipmentsMessage, error.message, true);
+          showToast(error.message, true);
         }
       } finally {
-        if (requestId === listRequestId) { refreshButton.disabled = false; refreshLabel.textContent = "Refresh"; }
+        restoreButton();
       }
     }
     async function handleShipmentSubmit(event) {
@@ -576,6 +849,7 @@
       if (createButton.disabled) return;
       const token = getToken();
       if (!token) { showMessage(shipmentMessage, "Please login first", true); promptLogin(); return; }
+      if (getRole() && getRole() !== "CUSTOMER") { showMessage(shipmentMessage, "A customer account is required to create shipments.", true); return; }
       if (!form.reportValidity()) return;
       const data = Object.fromEntries(new FormData(form));
       for (const key of Object.keys(data)) data[key] = data[key].trim();
@@ -583,12 +857,12 @@
       data.destination_region = data.dest_region;
       delete data.dest_region;
       // Keep the weight as a decimal string to preserve entered precision.
-      createButton.disabled = true;
-      createButtonLabel.textContent = "Creating...";
+      const revision = authRevision;
+      const restoreButton = startLoading(createButton, createButtonLabel);
       showMessage(shipmentMessage, "Creating your shipment...");
       try {
         const shipment = await shipmentRequest("/api/shipments", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-        if (getToken() !== token) return;
+        if (!isCurrentSession(token, revision)) return;
         const message = `Shipment created! Tracking ID: ${shipment.tracking_id}\nCost: ${shipment.currency} ${shipment.cost}`;
         showMessage(shipmentMessage, message);
         alert(message);
@@ -596,13 +870,243 @@
         // A list refresh failure stays in the history panel after successful creation.
         await loadMyShipments();
       } catch (error) {
-        if (getToken() === token || !getToken()) { showMessage(shipmentMessage, error.message, true); alert(error.message); }
+        if (isCurrentSession(token, revision)) { showMessage(shipmentMessage, error.message, true); alert(error.message); }
       } finally {
-        createButton.disabled = false;
-        createButtonLabel.textContent = "Create shipment";
+        restoreButton();
       }
     }
+    function clearDashboardState() {
+      renderParcels([]);
+      for (const id of ["parcels-message", "assign-shipment-message", "status-message", "transfer-message", "assign-driver-message", "branch-create-message", "branch-update-message"]) showMessage(document.getElementById(id), "");
+      for (const id of ["assign-shipment-form", "status-form", "transfer-form", "assign-driver-form", "branch-create-form", "branch-update-form"]) document.getElementById(id).reset();
+      document.getElementById("parcels-empty-copy").textContent = "Your branch parcels will appear here.";
+    }
+    async function initializeSession() {
+      const token = getToken();
+      const revision = authRevision;
+      updateAuthUI();
+      if (!token) { await loadMyShipments(); return; }
+      try {
+        await resolveCurrentUser(token, revision);
+        if (!isCurrentSession(token, revision)) return;
+        const role = getRole();
+        if (role === "CUSTOMER") await loadMyShipments();
+        else if (role === "BRANCH_MANAGER") await loadBranchParcels(false, true);
+      } catch (error) {
+        if (!isCurrentSession(token, revision)) return;
+        showMessage(loginMessage, error.message, true);
+        if (getRole() === "BRANCH_MANAGER") showMessage(parcelsMessage, error.message, true);
+        showToast(error.message, true);
+      }
+    }
+    async function handleRegister(event) {
+      event.preventDefault();
+      const button = document.getElementById("register-button");
+      if (button.disabled || !registerForm.reportValidity()) return;
+      const revision = authRevision;
+      const restoreButton = startLoading(button);
+      showMessage(loginMessage, "");
+      try {
+        const fields = Object.fromEntries(new FormData(registerForm));
+        const data = {};
+        for (const [key, value] of Object.entries(fields)) {
+          const text = key === "password" ? value : value.trim();
+          if (text) data[key] = text;
+        }
+        await shipmentRequest("/api/auth/register", "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        if (revision !== authRevision) return;
+        registerForm.reset();
+        registrationOpen = false;
+        updateAuthUI();
+        document.getElementById("login-email").value = data.email;
+        document.getElementById("login-password").focus();
+        showMessage(loginMessage, "Account created successfully. Sign in to start shipping.");
+        showToast("Account created successfully");
+      } catch (error) {
+        if (revision === authRevision) { showMessage(loginMessage, error.message, true); showToast(error.message, true); }
+      } finally { restoreButton(); }
+    }
+    function statusLabel(status) {
+      return statuses[status]?.[0] || String(status ?? "Unknown");
+    }
+    function setStatusPill(pill, status) {
+      // Only our fixed status map can contribute a CSS class.
+      pill.className = `status-pill ${statuses[status]?.[1] || ""}`;
+      pill.textContent = statusLabel(status);
+    }
+    function textElement(tag, value, className = "") {
+      const element = document.createElement(tag);
+      element.className = className;
+      // textContent escapes API and user values instead of parsing HTML.
+      element.textContent = value == null ? "—" : String(value);
+      return element;
+    }
+    function renderTracking(result) {
+      document.getElementById("tracked-id").textContent = result.tracking_id;
+      setStatusPill(document.getElementById("tracked-status"), result.current_status);
+      const history = document.getElementById("tracking-history");
+      history.replaceChildren();
+      for (const item of result.history) {
+        const entry = document.createElement("li");
+        const from = item.old_status == null ? "Journey started" : statusLabel(item.old_status);
+        entry.appendChild(textElement("h3", `${from} → ${statusLabel(item.new_status)}`));
+        const timestamp = new Date(item.timestamp);
+        const time = textElement("time", Number.isNaN(timestamp.getTime()) ? item.timestamp : timestamp.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }));
+        if (!Number.isNaN(timestamp.getTime())) time.setAttribute("datetime", timestamp.toISOString());
+        entry.appendChild(time);
+        if (item.note) entry.appendChild(textElement("p", item.note));
+        history.appendChild(entry);
+      }
+      document.getElementById("tracking-history-empty").hidden = result.history.length > 0;
+      document.getElementById("tracking-result").hidden = false;
+    }
+    async function handleTrack(event) {
+      event.preventDefault();
+      const trackingForm = document.getElementById("tracking-form");
+      const button = document.getElementById("track-button");
+      if (button.disabled || !trackingForm.reportValidity()) return;
+      const requestId = ++trackingRequestId;
+      const restoreButton = startLoading(button);
+      document.getElementById("tracking-result").hidden = true;
+      showMessage(trackingMessage, "");
+      try {
+        const trackingId = new FormData(trackingForm).get("tracking_id").trim();
+        if (!trackingId) throw new Error("Enter a tracking ID to follow your parcel.");
+        // Public tracking deliberately bypasses getToken(), even when signed in.
+        const result = await shipmentRequest(`/tracking/${encodeURIComponent(trackingId)}`, "");
+        if (requestId !== trackingRequestId) return;
+        if (!result || typeof result.tracking_id !== "string" || typeof result.current_status !== "string" || !Array.isArray(result.history)) throw new Error("Movexa returned invalid tracking information. Please try again.");
+        renderTracking(result);
+        showMessage(trackingMessage, "Your parcel's latest journey is ready below.");
+        showToast("Tracking information updated");
+      } catch (error) {
+        if (requestId !== trackingRequestId) return;
+        const message = error.status === 404 ? "We couldn't find that tracking ID. Check it and try again." : error.message;
+        showMessage(trackingMessage, message, true);
+        showToast(message, true);
+      } finally { restoreButton(); }
+    }
+    function renderParcels(parcels) {
+      const body = document.getElementById("parcels-body");
+      body.replaceChildren();
+      document.getElementById("parcels-table").hidden = !parcels.length;
+      document.getElementById("parcels-empty").hidden = Boolean(parcels.length);
+      for (const parcel of parcels) {
+        const row = document.createElement("tr");
+        const tracking = document.createElement("td");
+        tracking.appendChild(textElement("span", parcel.tracking_id, "tracking-code"));
+        const status = document.createElement("td");
+        const pill = document.createElement("span");
+        setStatusPill(pill, parcel.current_status);
+        status.appendChild(pill);
+        row.append(
+          textElement("td", parcel.shipment_id),
+          tracking,
+          status,
+          textElement("td", `${parcel.origin_region ?? "—"} → ${parcel.destination_region ?? "—"}`, "route-cell"),
+          textElement("td", parcel.current_branch_id),
+          textElement("td", parcel.assigned_driver_id == null ? "Unassigned" : parcel.assigned_driver_id)
+        );
+        body.appendChild(row);
+      }
+    }
+    async function loadBranchParcels(notify = false, profileResolved = false) {
+      const token = getToken();
+      const revision = authRevision;
+      if (!token || getRole() !== "BRANCH_MANAGER") return;
+      const requestId = ++parcelRequestId;
+      const button = document.getElementById("refresh-parcels");
+      const restoreButton = startLoading(button, document.getElementById("refresh-parcels-label"));
+      showMessage(parcelsMessage, "");
+      const isCurrent = () => isCurrentSession(token, revision) && requestId === parcelRequestId;
+      try {
+        if (!profileResolved) await resolveCurrentUser(token, revision);
+        if (!isCurrent() || getRole() !== "BRANCH_MANAGER") return;
+        const id = branchId();
+        if (!id) throw new Error("Your account has no assigned branch. Ask an administrator to assign one, then refresh.");
+        updateAuthUI();
+        const parcels = [];
+        const limit = 100;
+        for (let offset = 0; ; offset += limit) {
+          const page = await shipmentRequest(`/branches/${id}/parcels?offset=${offset}&limit=${limit}`, token);
+          if (!isCurrent() || branchId() !== id) return;
+          if (!Array.isArray(page)) throw new Error("Movexa returned an invalid parcel list.");
+          parcels.push(...page);
+          if (page.length < limit) break;
+        }
+        renderParcels(parcels);
+        document.getElementById("parcels-empty-copy").textContent = "There are no parcels in your branch right now.";
+        if (notify) showToast("Branch parcels refreshed successfully");
+      } catch (error) {
+        if (!isCurrent()) return;
+        renderParcels([]);
+        document.getElementById("parcels-empty-copy").textContent = "We couldn't load your branch parcels. Try refreshing.";
+        showMessage(parcelsMessage, error.message, true);
+        showToast(error.message, true);
+      } finally { restoreButton(); }
+    }
+    function bindOperation({ formId, buttonId, messageId, role, method, build, success, refresh = false }) {
+      const operationForm = document.getElementById(formId);
+      const button = document.getElementById(buttonId);
+      const message = document.getElementById(messageId);
+      operationForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (button.disabled || !operationForm.reportValidity()) return;
+        const token = getToken();
+        const revision = authRevision;
+        const restoreButton = startLoading(button);
+        showMessage(message, "");
+        try {
+          if (!token || getRole() !== role) throw new Error("Please sign in with the appropriate account to perform this action.");
+          const fields = Object.fromEntries(new FormData(operationForm));
+          for (const key of Object.keys(fields)) fields[key] = fields[key].trim();
+          const { path, payload } = build(fields);
+          const result = await shipmentRequest(path, token, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (!isCurrentSession(token, revision)) return;
+          const confirmation = typeof success === "function" ? success(result) : success;
+          showMessage(message, confirmation);
+          showToast(confirmation);
+          operationForm.reset();
+          // A refresh failure is reported in the parcel panel; the action still succeeded.
+          if (refresh) await loadBranchParcels();
+        } catch (error) {
+          if (isCurrentSession(token, revision)) { showMessage(message, error.message, true); showToast(error.message, true); }
+        } finally { restoreButton(); }
+      });
+    }
+    bindOperation({ formId: "assign-shipment-form", buttonId: "assign-shipment-button", messageId: "assign-shipment-message", role: "BRANCH_MANAGER", method: "POST", refresh: true,
+      build: fields => ({ path: "/branches/assign-shipment", payload: { shipment_id: positiveId(fields.shipment_id, "Shipment ID") } }), success: "Shipment assigned to your branch successfully" });
+    bindOperation({ formId: "status-form", buttonId: "status-button", messageId: "status-message", role: "BRANCH_MANAGER", method: "PATCH", refresh: true,
+      build: fields => ({ path: `/branches/shipments/${positiveId(fields.shipment_id, "Shipment ID")}/status`, payload: { new_status: fields.new_status, ...(fields.note ? { note: fields.note } : {}) } }), success: "Shipment status updated successfully" });
+    bindOperation({ formId: "transfer-form", buttonId: "transfer-button", messageId: "transfer-message", role: "BRANCH_MANAGER", method: "POST", refresh: true,
+      build: fields => ({ path: "/branches/transfer", payload: { shipment_id: positiveId(fields.shipment_id, "Shipment ID"), to_branch_id: positiveId(fields.to_branch_id, "Destination branch ID") } }), success: "Shipment transferred successfully" });
+    bindOperation({ formId: "assign-driver-form", buttonId: "assign-driver-button", messageId: "assign-driver-message", role: "BRANCH_MANAGER", method: "POST", refresh: true,
+      build: fields => ({ path: "/branches/assign-driver", payload: { shipment_id: positiveId(fields.shipment_id, "Shipment ID"), driver_id: positiveId(fields.driver_id, "Driver ID") } }), success: "Driver assigned successfully" });
+    bindOperation({ formId: "branch-create-form", buttonId: "branch-create-button", messageId: "branch-create-message", role: "ADMIN", method: "POST",
+      build: fields => {
+        if (!fields.name || !fields.location || !fields.region) throw new Error("Enter a branch name, location, and region.");
+        return { path: "/branches", payload: { name: fields.name, location: fields.location, region: fields.region } };
+      }, success: result => `Branch created successfully. Branch ID: ${result.branch_id}` });
+    bindOperation({ formId: "branch-update-form", buttonId: "branch-update-button", messageId: "branch-update-message", role: "ADMIN", method: "PUT",
+      build: fields => {
+        const id = positiveId(fields.branch_id, "Branch ID");
+        const payload = {};
+        for (const key of ["name", "location", "region"]) if (fields[key]) payload[key] = fields[key];
+        if (fields.is_active === "true" || fields.is_active === "false") payload.is_active = fields.is_active === "true";
+        if (!Object.keys(payload).length) throw new Error("Enter at least one branch field to update.");
+        return { path: `/branches/${id}`, payload };
+      }, success: "Branch updated successfully" });
     loginForm.addEventListener("submit", handleLogin);
+    registerForm.addEventListener("submit", handleRegister);
+    document.getElementById("tracking-form").addEventListener("submit", handleTrack);
+    document.getElementById("refresh-parcels").addEventListener("click", () => {
+      if (!document.getElementById("refresh-parcels").disabled) return loadBranchParcels(true);
+    });
+    authSwitch.addEventListener("click", () => {
+      registrationOpen = !registrationOpen;
+      showMessage(loginMessage, "");
+      updateAuthUI();
+    });
     logoutButton.addEventListener("click", handleLogout);
     passwordToggle.addEventListener("click", () => {
       const show = passwordInput.type === "password";
@@ -611,18 +1115,23 @@
       passwordToggle.setAttribute("aria-pressed", String(show));
     });
     form.addEventListener("submit", handleShipmentSubmit);
-    refreshButton.addEventListener("click", () => loadMyShipments(true));
+    refreshButton.addEventListener("click", () => { if (!refreshButton.disabled) return loadMyShipments(true); });
     window.addEventListener("storage", event => {
-      if (event.key === null || event.key === TOKEN_KEY || event.key === "access_token") {
+      if (event.key === null || event.key === TOKEN_KEY || event.key === "access_token" || event.key === USER_KEY || event.key === PROFILE_TOKEN_KEY) {
         authRevision++;
+        listRequestId++;
+        parcelRequestId++;
+        currentUserToken = "";
+        currentUser = null;
+        registrationOpen = false;
+        renderShipments([]);
+        clearDashboardState();
         showMessage(loginMessage, "");
         showMessage(shipmentMessage, "");
-        updateAuthUI();
-        loadMyShipments();
+        return initializeSession();
       }
     });
-    updateAuthUI();
-    loadMyShipments();
+    initializeSession();
   </script>
 </body>
 </html>

@@ -26,7 +26,10 @@ class ShipmentStatus(str, PythonEnum):
     CREATED = "CREATED"
     PICKED_UP = "PICKED_UP"
     IN_TRANSIT = "IN_TRANSIT"
+    RECEIVED_AT_BRANCH = "RECEIVED_AT_BRANCH"
+    OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
     DELIVERED = "DELIVERED"
+    RETURNED = "RETURNED"
     CANCELLED = "CANCELLED"
 
 
@@ -44,6 +47,9 @@ class ShipmentEvent(str, PythonEnum):
     CREATED = "CREATED"
     EDITED = "EDITED"
     CANCELLED = "CANCELLED"
+    STATUS_CHANGED = "STATUS_CHANGED"
+    TRANSFERRED = "TRANSFERRED"
+    DRIVER_ASSIGNED = "DRIVER_ASSIGNED"
 
 
 def _utc_now() -> datetime:
@@ -63,6 +69,12 @@ class Shipment(Base):
     shipment_id: Mapped[int] = mapped_column(primary_key=True)
     tracking_id: Mapped[str] = mapped_column(String(40))
     customer_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), index=True)
+    current_branch_id: Mapped[int | None] = mapped_column(
+        ForeignKey("branches.branch_id"), nullable=True, index=True
+    )
+    assigned_driver_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.user_id"), nullable=True, index=True
+    )
     sender_name: Mapped[str] = mapped_column(String(100))
     sender_phone: Mapped[str] = mapped_column(String(20))
     receiver_name: Mapped[str] = mapped_column(String(100))
@@ -113,7 +125,7 @@ class Shipment(Base):
     )
     version_id: Mapped[int] = mapped_column(default=1, server_default="1")
 
-    customer: Mapped[Customer] = relationship()
+    customer: Mapped[Customer] = relationship(foreign_keys=[customer_id])
     status_logs: Mapped[list["StatusLog"]] = relationship(
         back_populates="shipment",
         cascade="all, delete-orphan",
@@ -156,6 +168,7 @@ class StatusLog(Base):
         )
     )
     changed_by: Mapped[int] = mapped_column(ForeignKey("users.user_id"), index=True)
+    note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utc_now, server_default=func.now()
     )

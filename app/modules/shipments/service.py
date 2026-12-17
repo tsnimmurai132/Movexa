@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from app.core.errors import ConflictError, NotFoundError
+from app.modules.branches.repository import BranchRepository
 from app.modules.shipments.exceptions import (
     ConcurrentShipmentUpdateError,
     DuplicateTrackingIdError,
@@ -31,13 +32,16 @@ class ShipmentService:
         logs: StatusLogRepository,
         pricing: PricingService,
         tracking: TrackingIdGenerator,
+        branches: BranchRepository | None = None,
     ):
-        if shipments.db is not logs.db:
-            raise ValueError("Shipment and log repositories must share a session")
+        branches = branches if branches is not None else BranchRepository(shipments.db)
+        if shipments.db is not logs.db or shipments.db is not branches.db:
+            raise ValueError("Shipment, log, and branch repositories must share a session")
         self.shipments = shipments
         self.logs = logs
         self.pricing = pricing
         self.tracking = tracking
+        self.branches = branches
 
     def estimate_cost(self, data: EstimateDTO) -> CostDTO:
         return self.pricing.calculate(data)
@@ -56,6 +60,12 @@ class ShipmentService:
             )
             try:
                 with self.shipments.transaction():
+                    # Repeat the lookup after a tracking collision rolls back the
+                    # transaction. Unmatched origins remain available for intake.
+                    branch = self.branches.find_for_origin_region(data.origin_region)
+                    shipment.current_branch_id = (
+                        branch.branch_id if branch is not None else None
+                    )
                     self.shipments.save(shipment)
                     self.logs.append(
                         StatusLog(

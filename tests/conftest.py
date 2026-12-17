@@ -133,3 +133,60 @@ def registration_data():
         "phone": "+971 501234567",
         "password": TEST_PASSWORD,
     }
+
+
+@pytest.fixture
+def make_parcel(db, make_user, branch):
+    """Existing intake data used to exercise branch operations and tracking."""
+    from decimal import Decimal
+
+    from app.modules.shipments.models import (
+        Shipment,
+        ShipmentEvent,
+        ShipmentStatus,
+        ShipmentType,
+        StatusLog,
+    )
+
+    customer = make_user()
+    identifiers = count(1)
+    branch.region = "Dubai"
+    db.commit()
+
+    def create(**attributes):
+        fields = {
+            "tracking_id": f"MVX-SPRINT3-{next(identifiers)}",
+            "customer_id": customer.user_id,
+            "sender_name": "Private Sender",
+            "sender_phone": "+971501234567",
+            "receiver_name": "Private Receiver",
+            "receiver_phone": "+971509876543",
+            "pickup_address": "Private apartment 123",
+            "delivery_address": "Private apartment 456",
+            "origin_region": "Dubai",
+            "destination_region": "Dubai",
+            "weight_kg": Decimal(2),
+            "shipment_type": ShipmentType.STANDARD,
+            "cost": Decimal("30.00"),
+            "currency": "AED",
+            "current_status": ShipmentStatus.CREATED,
+            "current_branch_id": branch.branch_id,
+        }
+        fields.update(attributes)
+        shipment = Shipment(**fields)
+        db.add(shipment)
+        db.flush()
+        db.add(
+            StatusLog(
+                shipment=shipment,
+                old_status=None,
+                new_status=shipment.current_status,
+                changed_by=customer.user_id,
+                event=ShipmentEvent.CREATED,
+                note="Private instructions: phone +971501234567, door code 1234",
+            )
+        )
+        db.commit()
+        return shipment
+
+    return create

@@ -1,0 +1,399 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "started_at": "2026-12-17T13:48:45.591320+00:00",
+  "steps": [
+    {
+      "label": "Login abudhabi.manager.2@movexa.com",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status_code": 200,
+      "authorization_sent": false,
+      "response": {
+        "role": "BRANCH_MANAGER",
+        "token_type": "bearer"
+      },
+      "request": {
+        "email": "abudhabi.manager.2@movexa.com",
+        "password": "[REDACTED]"
+      }
+    },
+    {
+      "label": "Verify branch 2 manager profile",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": {
+        "user_id": 7,
+        "full_name": "Abu Dhabi Branch Manager",
+        "email": "abudhabi.manager.2@movexa.com",
+        "phone": "+971501234572",
+        "role": "BRANCH_MANAGER",
+        "branch_id": 2,
+        "region": "UAE",
+        "status": "ACTIVE",
+        "created_at": "2026-12-17T13:42:05.494680Z",
+        "access_level": null,
+        "department": "Operations",
+        "license_number": null,
+        "address": null
+      }
+    },
+    {
+      "label": "Read branch 2 parcel state",
+      "method": "GET",
+      "path": "/branches/2/parcels?offset=0&limit=100",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": [
+        {
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "current_status": "IN_TRANSIT",
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "Read initial public history",
+      "method": "GET",
+      "path": "/tracking/MVX-9354DED1877A94F4198ADD59AC746180",
+      "status_code": 200,
+      "authorization_sent": false,
+      "response": {
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "IN_TRANSIT",
+        "history": [
+          {
+            "old_status": null,
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T12:56:43.763026Z",
+            "note": "Shipment created"
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T13:26:24.480102Z",
+            "note": null
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "PICKED_UP",
+            "timestamp": "2026-12-17T13:35:14.030401Z",
+            "note": "Shipment picked up"
+          },
+          {
+            "old_status": "PICKED_UP",
+            "new_status": "IN_TRANSIT",
+            "timestamp": "2026-12-17T13:42:05.452100Z",
+            "note": "Shipment in transit"
+          }
+        ]
+      }
+    },
+    {
+      "label": "1. Mark shipment RECEIVED_AT_BRANCH",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": {
+        "shipment_id": 1,
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "RECEIVED_AT_BRANCH",
+        "current_branch_id": 2,
+        "assigned_driver_id": null,
+        "origin_region": "Syria",
+        "destination_region": "UAE",
+        "version_id": 5
+      },
+      "request": {
+        "new_status": "RECEIVED_AT_BRANCH",
+        "note": "Arrived at Abu Dhabi branch"
+      }
+    },
+    {
+      "label": "Login admin2@movexa.com",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status_code": 200,
+      "authorization_sent": false,
+      "response": {
+        "role": "ADMIN",
+        "token_type": "bearer"
+      },
+      "request": {
+        "email": "admin2@movexa.com",
+        "password": "[REDACTED]"
+      }
+    },
+    {
+      "label": "2. Find existing eligible branch 2 UAE driver",
+      "method": "GET",
+      "path": "/api/admin/staff?role=DRIVER",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": [
+        {
+          "user_id": 6,
+          "full_name": "Driver 1",
+          "email": "driver1@movexa.com",
+          "phone": "+971501234571",
+          "role": "DRIVER",
+          "branch_id": 1,
+          "region": "Syria",
+          "status": "ACTIVE",
+          "created_at": "2026-12-17T13:42:04.868740Z",
+          "access_level": null,
+          "department": null,
+          "license_number": "DRV-12345",
+          "address": null
+        }
+      ]
+    },
+    {
+      "label": "2. Create licensed branch 2 UAE driver",
+      "method": "POST",
+      "path": "/api/admin/staff",
+      "status_code": 201,
+      "authorization_sent": true,
+      "response": {
+        "user_id": 8,
+        "full_name": "UAE Driver 1",
+        "email": "driver.uae.2@movexa.com",
+        "phone": "+971501234573",
+        "role": "DRIVER",
+        "branch_id": 2,
+        "region": "UAE",
+        "status": "ACTIVE",
+        "created_at": "2026-12-17T13:48:49.684860Z",
+        "access_level": null,
+        "department": null,
+        "license_number": "DRV-UAE-001",
+        "address": null
+      },
+      "request": {
+        "full_name": "UAE Driver 1",
+        "email": "driver.uae.2@movexa.com",
+        "phone": "+971501234573",
+        "password": "[REDACTED]",
+        "role": "DRIVER",
+        "branch_id": 2,
+        "region": "UAE",
+        "license_number": "DRV-UAE-001"
+      }
+    },
+    {
+      "label": "2. Assign UAE driver; verify automatic OUT_FOR_DELIVERY",
+      "method": "POST",
+      "path": "/branches/assign-driver",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": {
+        "shipment_id": 1,
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "OUT_FOR_DELIVERY",
+        "current_branch_id": 2,
+        "assigned_driver_id": 8,
+        "origin_region": "Syria",
+        "destination_region": "UAE",
+        "version_id": 6
+      },
+      "request": {
+        "shipment_id": 1,
+        "driver_id": 8
+      }
+    },
+    {
+      "label": "Read branch 2 parcel state",
+      "method": "GET",
+      "path": "/branches/2/parcels?offset=0&limit=100",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": [
+        {
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "current_status": "OUT_FOR_DELIVERY",
+          "current_branch_id": 2,
+          "assigned_driver_id": 8,
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "version_id": 6
+        }
+      ]
+    },
+    {
+      "label": "3. Mark shipment DELIVERED",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": {
+        "shipment_id": 1,
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "DELIVERED",
+        "current_branch_id": 2,
+        "assigned_driver_id": 8,
+        "origin_region": "Syria",
+        "destination_region": "UAE",
+        "version_id": 7
+      },
+      "request": {
+        "new_status": "DELIVERED",
+        "note": "Delivered to receiver"
+      }
+    },
+    {
+      "label": "Read branch 2 parcel state",
+      "method": "GET",
+      "path": "/branches/2/parcels?offset=0&limit=100",
+      "status_code": 200,
+      "authorization_sent": true,
+      "response": [
+        {
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "current_status": "DELIVERED",
+          "current_branch_id": 2,
+          "assigned_driver_id": 8,
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "version_id": 7
+        }
+      ]
+    },
+    {
+      "label": "3. Verify final public tracking without Authorization",
+      "method": "GET",
+      "path": "/tracking/MVX-9354DED1877A94F4198ADD59AC746180",
+      "status_code": 200,
+      "authorization_sent": false,
+      "response": {
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "DELIVERED",
+        "history": [
+          {
+            "old_status": null,
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T12:56:43.763026Z",
+            "note": "Shipment created"
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T13:26:24.480102Z",
+            "note": null
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "PICKED_UP",
+            "timestamp": "2026-12-17T13:35:14.030401Z",
+            "note": "Shipment picked up"
+          },
+          {
+            "old_status": "PICKED_UP",
+            "new_status": "IN_TRANSIT",
+            "timestamp": "2026-12-17T13:42:05.452100Z",
+            "note": "Shipment in transit"
+          },
+          {
+            "old_status": "IN_TRANSIT",
+            "new_status": "RECEIVED_AT_BRANCH",
+            "timestamp": "2026-12-17T13:48:49.482131Z",
+            "note": "Shipment received at a branch"
+          },
+          {
+            "old_status": "RECEIVED_AT_BRANCH",
+            "new_status": "OUT_FOR_DELIVERY",
+            "timestamp": "2026-12-17T13:48:49.882615Z",
+            "note": "Shipment out for delivery"
+          },
+          {
+            "old_status": "OUT_FOR_DELIVERY",
+            "new_status": "DELIVERED",
+            "timestamp": "2026-12-17T13:48:49.980651Z",
+            "note": "Shipment delivered"
+          }
+        ]
+      }
+    }
+  ],
+  "manager_user_id": 7,
+  "initial_shipment": {
+    "shipment_id": 1,
+    "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+    "current_status": "IN_TRANSIT",
+    "current_branch_id": 2,
+    "assigned_driver_id": null,
+    "origin_region": "Syria",
+    "destination_region": "UAE",
+    "version_id": 4
+  },
+  "driver_created": true,
+  "driver_user_id": 8,
+  "driver_email": "driver.uae.2@movexa.com",
+  "final_shipment": {
+    "shipment_id": 1,
+    "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+    "current_status": "DELIVERED",
+    "current_branch_id": 2,
+    "assigned_driver_id": 8,
+    "origin_region": "Syria",
+    "destination_region": "UAE",
+    "version_id": 7
+  },
+  "public_tracking": {
+    "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+    "current_status": "DELIVERED",
+    "history": [
+      {
+        "old_status": null,
+        "new_status": "CREATED",
+        "timestamp": "2026-12-17T12:56:43.763026Z",
+        "note": "Shipment created"
+      },
+      {
+        "old_status": "CREATED",
+        "new_status": "CREATED",
+        "timestamp": "2026-12-17T13:26:24.480102Z",
+        "note": null
+      },
+      {
+        "old_status": "CREATED",
+        "new_status": "PICKED_UP",
+        "timestamp": "2026-12-17T13:35:14.030401Z",
+        "note": "Shipment picked up"
+      },
+      {
+        "old_status": "PICKED_UP",
+        "new_status": "IN_TRANSIT",
+        "timestamp": "2026-12-17T13:42:05.452100Z",
+        "note": "Shipment in transit"
+      },
+      {
+        "old_status": "IN_TRANSIT",
+        "new_status": "RECEIVED_AT_BRANCH",
+        "timestamp": "2026-12-17T13:48:49.482131Z",
+        "note": "Shipment received at a branch"
+      },
+      {
+        "old_status": "RECEIVED_AT_BRANCH",
+        "new_status": "OUT_FOR_DELIVERY",
+        "timestamp": "2026-12-17T13:48:49.882615Z",
+        "note": "Shipment out for delivery"
+      },
+      {
+        "old_status": "OUT_FOR_DELIVERY",
+        "new_status": "DELIVERED",
+        "timestamp": "2026-12-17T13:48:49.980651Z",
+        "note": "Shipment delivered"
+      }
+    ]
+  },
+  "completed_at": "2026-12-17T13:48:50.127453+00:00"
+}

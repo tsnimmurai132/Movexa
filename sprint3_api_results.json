@@ -1,0 +1,849 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "started_at": "2026-12-17T13:42:00.907797+00:00",
+  "steps": [
+    {
+      "label": "Admin login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status_code": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "bearer",
+        "expires_in": 1800,
+        "role": "ADMIN"
+      },
+      "request": {
+        "email": "admin2@movexa.com",
+        "password": "[REDACTED]"
+      }
+    },
+    {
+      "label": "1. Create requested branch",
+      "method": "POST",
+      "path": "/api/branches",
+      "status_code": 201,
+      "response": {
+        "branch_id": 2,
+        "name": "Abu Dhabi Branch",
+        "location": "Abu Dhabi",
+        "region": "UAE",
+        "is_active": true,
+        "created_at": "2026-12-17T13:42:04.634047Z"
+      },
+      "request": {
+        "name": "Abu Dhabi Branch",
+        "location": "Abu Dhabi",
+        "region": "UAE"
+      }
+    },
+    {
+      "label": "2. Create driver with exact requested payload",
+      "method": "POST",
+      "path": "/api/admin/staff",
+      "status_code": 422,
+      "response": {
+        "detail": "Department only applies to a Branch Manager"
+      },
+      "request": {
+        "full_name": "Driver 1",
+        "email": "driver1@movexa.com",
+        "phone": "+971501234571",
+        "password": "[REDACTED]",
+        "region": "Syria",
+        "branch_id": 1,
+        "role": "DRIVER",
+        "department": "Operations",
+        "license_number": "DRV-12345"
+      }
+    },
+    {
+      "label": "2b. Retry driver creation omitting unsupported department",
+      "method": "POST",
+      "path": "/api/admin/staff",
+      "status_code": 201,
+      "response": {
+        "user_id": 6,
+        "full_name": "Driver 1",
+        "email": "driver1@movexa.com",
+        "phone": "+971501234571",
+        "role": "DRIVER",
+        "branch_id": 1,
+        "region": "Syria",
+        "status": "ACTIVE",
+        "created_at": "2026-12-17T13:42:04.868740Z",
+        "access_level": null,
+        "department": null,
+        "license_number": "DRV-12345",
+        "address": null
+      },
+      "request": {
+        "full_name": "Driver 1",
+        "email": "driver1@movexa.com",
+        "phone": "+971501234571",
+        "password": "[REDACTED]",
+        "region": "Syria",
+        "branch_id": 1,
+        "role": "DRIVER",
+        "license_number": "DRV-12345"
+      }
+    },
+    {
+      "label": "3. Source Branch Manager login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status_code": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "bearer",
+        "expires_in": 1800,
+        "role": "BRANCH_MANAGER"
+      },
+      "request": {
+        "email": "manager1@movexa.com",
+        "password": "[REDACTED]"
+      }
+    },
+    {
+      "label": "Source manager profile",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status_code": 200,
+      "response": {
+        "user_id": 4,
+        "full_name": "Branch Manager 1",
+        "email": "manager1@movexa.com",
+        "phone": "+971501234569",
+        "role": "BRANCH_MANAGER",
+        "branch_id": 1,
+        "region": "Syria",
+        "status": "ACTIVE",
+        "created_at": "2026-12-17T12:46:27.649547Z",
+        "access_level": null,
+        "department": "Operations",
+        "license_number": null,
+        "address": null
+      }
+    },
+    {
+      "label": "Initial shipment state",
+      "method": "GET",
+      "path": "/branches/1/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "PICKED_UP",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:35:13.995067Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            }
+          ],
+          "current_branch_id": 1,
+          "assigned_driver_id": null,
+          "version_id": 3
+        }
+      ]
+    },
+    {
+      "label": "3. Assign requested driver to shipment 1",
+      "method": "POST",
+      "path": "/branches/assign-driver",
+      "status_code": 409,
+      "response": {
+        "detail": "Driver service area does not match the delivery branch and destination"
+      },
+      "request": {
+        "shipment_id": 1,
+        "driver_id": 6
+      }
+    },
+    {
+      "label": "Verify shipment after driver assignment attempt",
+      "method": "GET",
+      "path": "/branches/1/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "PICKED_UP",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:35:13.995067Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            }
+          ],
+          "current_branch_id": 1,
+          "assigned_driver_id": null,
+          "version_id": 3
+        }
+      ]
+    },
+    {
+      "label": "4. Transfer shipment 1 to new branch",
+      "method": "POST",
+      "path": "/branches/transfer",
+      "status_code": 200,
+      "response": {
+        "origin_region": "Syria",
+        "destination_region": "UAE",
+        "weight_kg": "5.000",
+        "shipment_type": "STANDARD",
+        "sender_name": "Test Sender",
+        "sender_phone": "+971501234567",
+        "pickup_address": "Damascus, Syria",
+        "receiver_name": "Test Receiver",
+        "receiver_phone": "+971509876543",
+        "delivery_address": "Abu Dhabi, UAE",
+        "shipment_id": 1,
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "customer_id": 5,
+        "cost": "60.00",
+        "currency": "AED",
+        "current_status": "IN_TRANSIT",
+        "payment_state": "UNPAID",
+        "created_at": "2026-12-17T12:56:43.698937Z",
+        "updated_at": "2026-12-17T13:42:05.440580Z",
+        "status_logs": [
+          {
+            "log_id": 1,
+            "shipment_id": 1,
+            "old_status": null,
+            "new_status": "CREATED",
+            "changed_by": 5,
+            "changed_at": "2026-12-17T12:56:43.763026Z",
+            "event": "CREATED"
+          },
+          {
+            "log_id": 2,
+            "shipment_id": 1,
+            "old_status": "CREATED",
+            "new_status": "CREATED",
+            "changed_by": 4,
+            "changed_at": "2026-12-17T13:26:24.480102Z",
+            "event": "EDITED"
+          },
+          {
+            "log_id": 3,
+            "shipment_id": 1,
+            "old_status": "CREATED",
+            "new_status": "PICKED_UP",
+            "changed_by": 4,
+            "changed_at": "2026-12-17T13:35:14.030401Z",
+            "event": "STATUS_CHANGED"
+          },
+          {
+            "log_id": 4,
+            "shipment_id": 1,
+            "old_status": "PICKED_UP",
+            "new_status": "IN_TRANSIT",
+            "changed_by": 4,
+            "changed_at": "2026-12-17T13:42:05.452100Z",
+            "event": "TRANSFERRED"
+          }
+        ],
+        "current_branch_id": 2,
+        "assigned_driver_id": null,
+        "version_id": 4
+      },
+      "request": {
+        "shipment_id": 1,
+        "to_branch_id": 2
+      }
+    },
+    {
+      "label": "Verify original branch parcel list after transfer",
+      "method": "GET",
+      "path": "/branches/1/parcels",
+      "status_code": 200,
+      "response": []
+    },
+    {
+      "label": "5. Create manager for new branch",
+      "method": "POST",
+      "path": "/api/admin/staff",
+      "status_code": 201,
+      "response": {
+        "user_id": 7,
+        "full_name": "Abu Dhabi Branch Manager",
+        "email": "abudhabi.manager.2@movexa.com",
+        "phone": "+971501234572",
+        "role": "BRANCH_MANAGER",
+        "branch_id": 2,
+        "region": "UAE",
+        "status": "ACTIVE",
+        "created_at": "2026-12-17T13:42:05.494680Z",
+        "access_level": null,
+        "department": "Operations",
+        "license_number": null,
+        "address": null
+      },
+      "request": {
+        "full_name": "Abu Dhabi Branch Manager",
+        "email": "abudhabi.manager.2@movexa.com",
+        "phone": "+971501234572",
+        "password": "[REDACTED]",
+        "region": "UAE",
+        "branch_id": 2,
+        "role": "BRANCH_MANAGER",
+        "department": "Operations"
+      }
+    },
+    {
+      "label": "5. Destination Branch Manager login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status_code": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "bearer",
+        "expires_in": 1800,
+        "role": "BRANCH_MANAGER"
+      },
+      "request": {
+        "email": "abudhabi.manager.2@movexa.com",
+        "password": "[REDACTED]"
+      }
+    },
+    {
+      "label": "Verify destination branch parcel list",
+      "method": "GET",
+      "path": "/branches/2/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "IN_TRANSIT",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:42:05.440580Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            },
+            {
+              "log_id": 4,
+              "shipment_id": 1,
+              "old_status": "PICKED_UP",
+              "new_status": "IN_TRANSIT",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:42:05.452100Z",
+              "event": "TRANSFERRED"
+            }
+          ],
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "5. Requested status update to IN_TRANSIT",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 409,
+      "response": {
+        "detail": "Invalid shipment status transition"
+      },
+      "request": {
+        "new_status": "IN_TRANSIT"
+      }
+    },
+    {
+      "label": "Verify state after IN_TRANSIT attempt",
+      "method": "GET",
+      "path": "/branches/2/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "IN_TRANSIT",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:42:05.440580Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            },
+            {
+              "log_id": 4,
+              "shipment_id": 1,
+              "old_status": "PICKED_UP",
+              "new_status": "IN_TRANSIT",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:42:05.452100Z",
+              "event": "TRANSFERRED"
+            }
+          ],
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "5. Requested status update to OUT_FOR_DELIVERY",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 409,
+      "response": {
+        "detail": "Invalid shipment status transition"
+      },
+      "request": {
+        "new_status": "OUT_FOR_DELIVERY"
+      }
+    },
+    {
+      "label": "Verify state after OUT_FOR_DELIVERY attempt",
+      "method": "GET",
+      "path": "/branches/2/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "IN_TRANSIT",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:42:05.440580Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            },
+            {
+              "log_id": 4,
+              "shipment_id": 1,
+              "old_status": "PICKED_UP",
+              "new_status": "IN_TRANSIT",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:42:05.452100Z",
+              "event": "TRANSFERRED"
+            }
+          ],
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "5. Requested status update to DELIVERED",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 409,
+      "response": {
+        "detail": "Invalid shipment status transition"
+      },
+      "request": {
+        "new_status": "DELIVERED"
+      }
+    },
+    {
+      "label": "Verify state after DELIVERED attempt",
+      "method": "GET",
+      "path": "/branches/2/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "IN_TRANSIT",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:42:05.440580Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            },
+            {
+              "log_id": 4,
+              "shipment_id": 1,
+              "old_status": "PICKED_UP",
+              "new_status": "IN_TRANSIT",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:42:05.452100Z",
+              "event": "TRANSFERRED"
+            }
+          ],
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "Verify former manager cannot mutate transferred shipment",
+      "method": "PATCH",
+      "path": "/branches/shipments/1/status",
+      "status_code": 403,
+      "response": {
+        "detail": "Manager cannot operate outside their assigned branch"
+      },
+      "request": {
+        "new_status": "RECEIVED_AT_BRANCH"
+      }
+    },
+    {
+      "label": "Final shipment state",
+      "method": "GET",
+      "path": "/branches/2/parcels",
+      "status_code": 200,
+      "response": [
+        {
+          "origin_region": "Syria",
+          "destination_region": "UAE",
+          "weight_kg": "5.000",
+          "shipment_type": "STANDARD",
+          "sender_name": "Test Sender",
+          "sender_phone": "+971501234567",
+          "pickup_address": "Damascus, Syria",
+          "receiver_name": "Test Receiver",
+          "receiver_phone": "+971509876543",
+          "delivery_address": "Abu Dhabi, UAE",
+          "shipment_id": 1,
+          "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+          "customer_id": 5,
+          "cost": "60.00",
+          "currency": "AED",
+          "current_status": "IN_TRANSIT",
+          "payment_state": "UNPAID",
+          "created_at": "2026-12-17T12:56:43.698937Z",
+          "updated_at": "2026-12-17T13:42:05.440580Z",
+          "status_logs": [
+            {
+              "log_id": 1,
+              "shipment_id": 1,
+              "old_status": null,
+              "new_status": "CREATED",
+              "changed_by": 5,
+              "changed_at": "2026-12-17T12:56:43.763026Z",
+              "event": "CREATED"
+            },
+            {
+              "log_id": 2,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "CREATED",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:26:24.480102Z",
+              "event": "EDITED"
+            },
+            {
+              "log_id": 3,
+              "shipment_id": 1,
+              "old_status": "CREATED",
+              "new_status": "PICKED_UP",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:35:14.030401Z",
+              "event": "STATUS_CHANGED"
+            },
+            {
+              "log_id": 4,
+              "shipment_id": 1,
+              "old_status": "PICKED_UP",
+              "new_status": "IN_TRANSIT",
+              "changed_by": 4,
+              "changed_at": "2026-12-17T13:42:05.452100Z",
+              "event": "TRANSFERRED"
+            }
+          ],
+          "current_branch_id": 2,
+          "assigned_driver_id": null,
+          "version_id": 4
+        }
+      ]
+    },
+    {
+      "label": "Verify public tracking without Authorization",
+      "method": "GET",
+      "path": "/tracking/MVX-9354DED1877A94F4198ADD59AC746180",
+      "status_code": 200,
+      "response": {
+        "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+        "current_status": "IN_TRANSIT",
+        "history": [
+          {
+            "old_status": null,
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T12:56:43.763026Z",
+            "note": "Shipment created"
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "CREATED",
+            "timestamp": "2026-12-17T13:26:24.480102Z",
+            "note": null
+          },
+          {
+            "old_status": "CREATED",
+            "new_status": "PICKED_UP",
+            "timestamp": "2026-12-17T13:35:14.030401Z",
+            "note": "Shipment picked up"
+          },
+          {
+            "old_status": "PICKED_UP",
+            "new_status": "IN_TRANSIT",
+            "timestamp": "2026-12-17T13:42:05.452100Z",
+            "note": "Shipment in transit"
+          }
+        ]
+      }
+    }
+  ],
+  "new_branch_id": 2,
+  "new_driver_user_id": 6,
+  "initial_shipment": {
+    "shipment_id": 1,
+    "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+    "current_status": "PICKED_UP",
+    "current_branch_id": 1,
+    "assigned_driver_id": null,
+    "origin_region": "Syria",
+    "destination_region": "UAE",
+    "version_id": 3
+  },
+  "destination_manager_user_id": 7,
+  "destination_manager_email": "abudhabi.manager.2@movexa.com",
+  "final_shipment": {
+    "shipment_id": 1,
+    "tracking_id": "MVX-9354DED1877A94F4198ADD59AC746180",
+    "current_status": "IN_TRANSIT",
+    "current_branch_id": 2,
+    "assigned_driver_id": null,
+    "origin_region": "Syria",
+    "destination_region": "UAE",
+    "version_id": 4
+  },
+  "completed_at": "2026-12-17T13:42:06.477928+00:00"
+}
