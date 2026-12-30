@@ -1,6 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.core.config import settings
 from app.core.errors import AppError
@@ -48,6 +50,11 @@ def root() -> dict[str, str]:
 @app.get("/api/health", tags=["health"])
 def health():
     return {"status": "ok"}
+
+
+@app.get("/index.html", include_in_schema=False)
+def frontend() -> FileResponse:
+    return FileResponse(Path(__file__).resolve().parents[1] / "index.html")
 
 
 app.include_router(auth_router)

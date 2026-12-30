@@ -465,7 +465,10 @@
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <footer class="site-footer shell"><span><span class="footer-brand">MOVEXA</span> Made for your next move.</span><a href="#top">Back to top<svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#icon-arrow"/></svg></a></footer>
   <script>
-    const API_BASE_URL = "http://127.0.0.1:8000";
+    // The FastAPI-hosted frontend uses its own origin. Keep the existing
+    // standalone development server on port 5173 wired to the API on 8000.
+    const API_BASE_URL = location.protocol === "file:" || location.port === "5173"
+      ? "http://127.0.0.1:8000" : location.origin;
     const TOKEN_KEY = "token";
     const USER_KEY = "user";
     const PROFILE_TOKEN_KEY = "movexa_user_token";
